@@ -385,8 +385,8 @@
 
         <div class="control-group">
           <div class="group-label">SIFP &amp; National Grant Splits</div>
-          <div class="row"><label for="sifpFP">FastPath per SIFP</label><input type="number" id="sifpFP" value="6" min="0"></div>
-          <div class="row"><label for="sifpPP">Premium per SIFP</label><input type="number" id="sifpPP" value="2" min="0"></div>
+          <div class="row"><label for="sifpFP">FastPath per SIFP</label><input type="number" id="sifpFP" value="4" min="0"></div>
+          <div class="row"><label for="sifpPP">Premium per SIFP</label><input type="number" id="sifpPP" value="4" min="0"></div>
           <div class="row"><label for="q4Sifp2027">Q4 2027 SIFP to 2027</label><input type="checkbox" id="q4Sifp2027"></div>
           <div class="row"><label for="vet26Z">Veterans 2026 Zebra</label><input type="range" id="vet26Z" min="0" max="23" value="11"><span class="val-badge" id="vet26ZVal">11</span></div>
           <div class="row"><label for="kittyZ">Kitty 2027 Zebra</label><input type="range" id="kittyZ" min="0" max="18" value="9"><span class="val-badge" id="kittyZVal">9</span></div>
@@ -481,12 +481,12 @@
 const BASELINE = {
   mFastPath: 20, mZebra: 20, mPrem: 15, mComm: 60, mMyBoss: 41,
   cFastPath: 40, cZebra: 60, cPrem: 20, cComm: 60, cMyBoss: 210,
-  tStd: 2000, sifpFP: 6, sifpPP: 2, q4Sifp2027: false, vet26Z: 11, kittyZ: 9, prideZ: 0
+  tStd: 2000, sifpFP: 4, sifpPP: 4, q4Sifp2027: false, vet26Z: 11, kittyZ: 9, prideZ: 0
 };
 const SHAWN = {
   mFastPath: 20, mZebra: 20, mPrem: 12, mComm: 12, mMyBoss: 40,
   cFastPath: 40, cZebra: 60, cPrem: 20, cComm: 60, cMyBoss: 210,
-  tStd: 1700, sifpFP: 6, sifpPP: 2, q4Sifp2027: false, vet26Z: 11, kittyZ: 9, prideZ: 0
+  tStd: 1700, sifpFP: 4, sifpPP: 4, q4Sifp2027: false, vet26Z: 11, kittyZ: 9, prideZ: 0
 };
 const ids = Object.keys(BASELINE);
 
@@ -519,11 +519,13 @@ function render() {
   const kittyC = Math.max(0, 18 - s.kittyZ);
   const prideC = Math.max(0, 18 - s.prideZ);
 
-  const fpSpring = s.sifpFP * 2;
+  const q426FP = 3; // Q4 2026 SIFP actuals: 3 to FastPath
+  const q426PP = 4; // Q4 2026 SIFP actuals: 5 total, 1 started early in 2026 -> 4 in 2027
+  const fpSpring = q426FP + s.sifpFP;
   const fpFall   = s.sifpFP * 2 + q4Fp;
   const reqFP    = fpSpring + fpFall;
 
-  const ppQ1 = s.sifpPP;
+  const ppQ1 = q426PP;
   const ppQ2 = s.sifpPP + 1;
   const ppQ3 = s.sifpPP + 1;
   const ppQ4 = s.sifpPP + 2 + q4Pp;
@@ -687,7 +689,7 @@ function render() {
           name: 'Spring C1', dates: 'Apr 19 – May 28, 2027', s: pctMonth(4,19), e: pctMonth(5,28),
           seats: fpSpring, tgt: Math.ceil(s.mFastPath / 2),
           feeders: [
-            { src: 'SIFP Q4 2026', n: s.sifpFP },
+            { src: 'SIFP Q4 2026 (Actual)', n: q426FP },
             { src: 'SIFP Q1 2027', n: s.sifpFP }
           ]
         },
@@ -756,7 +758,7 @@ function render() {
         {
           name: 'Q1', dates: 'Jan – Mar 2027', s: pctMonth(1,1), e: pctMonth(3,30),
           seats: ppQ1, tgt: Math.ceil(s.mPrem / 4),
-          feeders: [{ src: 'SIFP Q4 2026', n: s.sifpPP }]
+          feeders: [{ src: 'SIFP Q4 2026 (4 of 5; 1 in 2026)', n: q426PP }]
         },
         {
           name: 'Q2', dates: 'Apr – Jun 2027', s: pctMonth(4,1), e: pctMonth(6,30),
@@ -865,7 +867,7 @@ function render() {
     ['Kitty Fund 2027 Press (May 4, 2027)', 20, `${s.kittyZ} Zebra, ${kittyC} Passport Community, 2 MYBOSS (May 4)`],
     ['Pride Fund 2027 Press (Jun 29, 2027)', 20, `${s.prideZ} Zebra, ${prideC} Passport Community, 2 MYBOSS (Jun 29)`],
     ['Veterans 2027 Press (Nov 9, 2027)', 2, '2 MYBOSS (Nov 9); 18 deferred to 2028 cohorts'],
-    [`SIFP (Q4 2026 to ${s.q4Sifp2027 ? 'Q4' : 'Q3'} 2027)`, (s.sifpFP + s.sifpPP) * (s.q4Sifp2027 ? 5 : 4), `${reqFP} FastPath (+${reqFP} MYBOSS), ${s.sifpPP * (s.q4Sifp2027 ? 5 : 4)} Premium (+MYBOSS)`],
+    [`SIFP (Q4 2026 to ${s.q4Sifp2027 ? 'Q4' : 'Q3'} 2027)`, reqFP + (ppQ1 + s.sifpPP * (s.q4Sifp2027 ? 4 : 3)), `${reqFP} FastPath (+${reqFP} MYBOSS), ${ppQ1 + s.sifpPP * (s.q4Sifp2027 ? 4 : 3)} Premium (+MYBOSS; 1 Q4 2026 seat started early)`],
     ['RISE Events (Chicago, Newark, Virtual, SD)', 4, '4 Passport Premium (+4 MYBOSS on same dates)']
   ].map(r => `<tr><td><strong>${r[0]}</strong></td><td class="num">${r[1]}</td><td>${r[2]}</td></tr>`).join('');
 }
@@ -900,6 +902,7 @@ render();
   <div id="ganttPopover" role="tooltip"></div>
 </body>
 </html>
+
 
 
 
