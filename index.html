@@ -54,7 +54,7 @@
   .status-pill.bad  { background: var(--bad-soft); color: #991b1b; border-color: var(--bad-border); }
   .status-dot { width: 7px; height: 7px; border-radius: 999px; background: currentColor; }
   .hover-bubble {
-    position: absolute; top: calc(100% + 8px); right: 0; width: 310px;
+    position: absolute; top: calc(100% + 8px); right: 0; width: 320px;
     background: var(--surface); border: 1px solid var(--border-strong);
     border-radius: 10px; padding: 12px 14px; font-size: 12px;
     box-shadow: var(--shadow-lg); opacity: 0; visibility: hidden;
@@ -165,7 +165,7 @@
     <div class="card">
       <div class="kpi-label">Grant + RISE (2027)</div>
       <div class="kpi-value" id="kpiReq">101</div>
-      <div class="kpi-sub">Must be seated</div>
+      <div class="kpi-sub">Unique seats to place</div>
     </div>
     <div class="card">
       <div class="kpi-label">Cohort Capacity</div>
@@ -178,9 +178,9 @@
       <div class="kpi-sub">Non-grant capacity</div>
     </div>
     <div class="card">
-      <div class="kpi-label">Net Room</div>
-      <div class="kpi-value" id="kpiGap">+55</div>
-      <div class="kpi-sub">Open non-grant spots</div>
+      <div class="kpi-label">MYBOSS Activations</div>
+      <div class="kpi-value" id="kpiMB">42</div>
+      <div class="kpi-sub">FastPath + Premium + 6 grants</div>
     </div>
   </div>
 
@@ -193,7 +193,7 @@
           <div class="row"><label for="tZebra">Zebra Leadership (10+10)</label><input type="number" id="tZebra" value="20" min="0"></div>
           <div class="row"><label for="tPrem">Passport Premium</label><input type="number" id="tPrem" value="15" min="0"></div>
           <div class="row"><label for="tComm">Passport Community</label><input type="number" id="tComm" value="60" min="0"></div>
-          <div class="row"><label for="tMyBoss">MYBOSS</label><input type="number" id="tMyBoss" value="41" min="0"></div>
+          <div class="row"><label for="tMyBoss">MYBOSS Target</label><input type="number" id="tMyBoss" value="41" min="0"></div>
           <div class="row"><label for="tStd">Passport Standard (On-Demand)</label><input type="number" id="tStd" value="2000" min="0"></div>
         </div>
         <div class="control-group">
@@ -221,7 +221,7 @@
         <thead>
           <tr>
             <th>Program</th>
-            <th class="num">2027 Grant + RISE</th>
+            <th class="num">2027 Required</th>
             <th class="num">Program Cap</th>
             <th class="num">Open / Short</th>
             <th>Status</th>
@@ -242,9 +242,9 @@
 
   <section id="tab-events" class="tab-panel">
     <div class="card">
-      <div class="section-title">2027 Feeder Sources (101 Baseline)</div>
+      <div class="section-title">2027 Feeder Sources (101 Unique / 42 MYBOSS)</div>
       <table>
-        <thead><tr><th>Source</th><th class="num">Seats</th><th>Programs</th></tr></thead>
+        <thead><tr><th>Source</th><th class="num">Seats</th><th>Programs &amp; MYBOSS Dates</th></tr></thead>
         <tbody id="eventsBody"></tbody>
       </table>
     </div>
@@ -285,19 +285,33 @@ function render() {
   const kittyC = Math.max(0, 18 - s.kittyZ);
   const prideC = Math.max(0, 18 - s.prideZ);
 
-  const reqFP = s.sifpFP * 4 + q4Fp;
-  const reqZ  = s.vet26Z + s.kittyZ + s.prideZ;
-  const reqPP = s.sifpPP * 4 + 4 + q4Pp;
-  const reqC  = vet26C + kittyC + prideC;
-  const reqMB = 6;
-  const totalReq = reqFP + reqZ + reqPP + reqC + reqMB;
-  const totalCap = s.tFastPath + s.tZebra + s.tPrem + s.tComm + s.tMyBoss;
-  const gap = totalCap - totalReq;
+  const fpSpring = s.sifpFP * 2;
+  const fpFall   = s.sifpFP * 2 + q4Fp;
+  const reqFP    = fpSpring + fpFall;
 
-  document.getElementById('kpiReq').textContent = totalReq;
+  const ppQ1 = s.sifpPP;
+  const ppQ2 = s.sifpPP + 1;
+  const ppQ3 = s.sifpPP + 1;
+  const ppQ4 = s.sifpPP + 2 + q4Pp;
+  const reqPP = ppQ1 + ppQ2 + ppQ3 + ppQ4;
+
+  const reqZ  = s.vet26Z + s.kittyZ + s.prideZ;
+  const reqC  = vet26C + kittyC + prideC;
+  const mbGrants = 6; // 2 Kitty May 4 + 2 Pride Jun 29 + 2 Veterans Nov 9
+  const mbQ1 = ppQ1;
+  const mbQ2 = fpSpring + ppQ2 + 4;
+  const mbQ3 = ppQ3;
+  const mbQ4 = fpFall + ppQ4 + 2;
+  const reqMB = reqFP + reqPP + mbGrants;
+
+  // Unique 2027 Grant + RISE seats (MYBOSS overlaps FastPath & Premium)
+  const totalUniqueReq = reqFP + reqZ + reqPP + reqC + mbGrants;
+  const totalCap = s.tFastPath + s.tZebra + s.tPrem + s.tComm + s.tMyBoss;
+
+  document.getElementById('kpiReq').textContent = totalUniqueReq;
   document.getElementById('kpiCap').textContent = totalCap;
   document.getElementById('kpiStd').textContent = s.tStd.toLocaleString();
-  document.getElementById('kpiGap').textContent = (gap >= 0 ? '+' : '') + gap;
+  document.getElementById('kpiMB').textContent = reqMB;
 
   const progs = [
     { name: 'FastPath', req: reqFP, cap: s.tFastPath },
@@ -315,7 +329,7 @@ function render() {
   if (deficits.length === 0) {
     pill.className = 'status-pill good';
     pillText.textContent = 'All Grants Fit';
-    bubble.innerHTML = `<div class="bubble-title bubble-good">All 2027 Grant &amp; RISE Seats Fit (${totalReq})</div><div>Program caps (${totalCap}) cover every grant recipient with ${gap} open spots remaining.</div>`;
+    bubble.innerHTML = `<div class="bubble-title bubble-good">All 2027 Grant &amp; RISE Seats Fit</div><div>Program caps cover every FastPath, Zebra, Passport, and MYBOSS activation (${reqMB} MYBOSS total).</div>`;
   } else {
     pill.className = 'status-pill bad';
     pillText.textContent = `Action Needed (${deficits.length})`;
@@ -335,8 +349,8 @@ function render() {
 
   // Specific Cohorts Below Minimum Target (in Overview accordion)
   const cohortList = [
-    { name: 'FastPath — Spring Cohort 1', start: 'Starts Apr 19, 2027', seats: s.sifpFP * 2, target: s.tFastPath / 2 },
-    { name: 'FastPath — Fall Cohort 2', start: 'Starts Oct 25, 2027', seats: s.sifpFP * 2 + q4Fp, target: s.tFastPath / 2 },
+    { name: 'FastPath — Spring Cohort 1', start: 'Starts Apr 19, 2027', seats: fpSpring, target: s.tFastPath / 2 },
+    { name: 'FastPath — Fall Cohort 2', start: 'Starts Oct 25, 2027', seats: fpFall, target: s.tFastPath / 2 },
     { name: 'Zebra — 2027 Cohort 1', start: 'Starts Jan 21, 2027', seats: s.vet26Z, target: s.tZebra / 2 },
     { name: 'Zebra — 2027 Cohort 2', start: 'Starts May 20, 2027', seats: s.kittyZ + s.prideZ, target: s.tZebra / 2 },
     { name: 'Passport Community — MC 5: Marketing', start: 'Starts Jan 12, 2027', seats: vet26C, target: s.tComm / 5 },
@@ -344,14 +358,14 @@ function render() {
     { name: 'Passport Community — MC 7: Finance', start: 'Starts May 18, 2027', seats: kittyC, target: s.tComm / 5 },
     { name: 'Passport Community — MC 8: Sales', start: 'Starts Jul 20, 2027', seats: prideC, target: s.tComm / 5 },
     { name: 'Passport Community — MC 9: Leadership', start: 'Starts Sep 21, 2027', seats: 0, target: s.tComm / 5 },
-    { name: 'Passport Premium — Q1 2027', start: 'Starts Jan 2027', seats: s.sifpPP, target: s.tPrem / 4 },
-    { name: 'Passport Premium — Q2 2027', start: 'Starts Apr 2027', seats: s.sifpPP + 1, target: s.tPrem / 4 },
-    { name: 'Passport Premium — Q3 2027', start: 'Starts Jul 2027', seats: s.sifpPP + 1, target: s.tPrem / 4 },
-    { name: 'Passport Premium — Q4 2027', start: 'Starts Oct 2027', seats: s.sifpPP + 2 + q4Pp, target: s.tPrem / 4 },
-    { name: 'MYBOSS — Q1 2027', start: 'Starts Jan 2027', seats: 0, target: s.tMyBoss / 4 },
-    { name: 'MYBOSS — Q2 2027', start: 'Starts Apr 2027', seats: 4, target: s.tMyBoss / 4 },
-    { name: 'MYBOSS — Q3 2027', start: 'Starts Jul 2027', seats: 0, target: s.tMyBoss / 4 },
-    { name: 'MYBOSS — Q4 2027', start: 'Starts Oct 2027', seats: 2, target: s.tMyBoss / 4 }
+    { name: 'Passport Premium — Q1 2027', start: 'Starts Jan 2027', seats: ppQ1, target: s.tPrem / 4 },
+    { name: 'Passport Premium — Q2 2027', start: 'Starts Apr 2027', seats: ppQ2, target: s.tPrem / 4 },
+    { name: 'Passport Premium — Q3 2027', start: 'Starts Jul 2027', seats: ppQ3, target: s.tPrem / 4 },
+    { name: 'Passport Premium — Q4 2027', start: 'Starts Oct 2027', seats: ppQ4, target: s.tPrem / 4 },
+    { name: 'MYBOSS — Q1 2027', start: 'Matches Premium Q1 (Jan 2027)', seats: mbQ1, target: s.tMyBoss / 4 },
+    { name: 'MYBOSS — Q2 2027', start: 'FastPath Apr 19 + Premium Q2 + Kitty May 4 + Pride Jun 29', seats: mbQ2, target: s.tMyBoss / 4 },
+    { name: 'MYBOSS — Q3 2027', start: 'Matches Premium Q3 (Jul 2027)', seats: mbQ3, target: s.tMyBoss / 4 },
+    { name: 'MYBOSS — Q4 2027', start: 'FastPath Oct 25 + Premium Q4 + Veterans Nov 9', seats: mbQ4, target: s.tMyBoss / 4 }
   ];
   const shortCohorts = cohortList.filter(c => c.seats < Math.ceil(c.target));
   const gapsEl = document.getElementById('cohortGaps');
@@ -386,12 +400,12 @@ function render() {
   }).join('') + `<tr><td><strong>Passport Standard (On-Demand)</strong></td><td class="num">0</td><td class="num">${s.tStd.toLocaleString()}</td><td class="num">+${s.tStd.toLocaleString()}</td><td><span class="badge ok">Non-grant</span></td></tr>`;
 
   document.getElementById('eventsBody').innerHTML = [
-    ['Veterans 2026 Press', 23, `${s.vet26Z} Zebra, ${vet26C} Passport Community`],
-    ['Kitty Fund 2027 Press', 20, `${s.kittyZ} Zebra, ${kittyC} Passport Community, 2 MYBOSS`],
-    ['Pride Fund 2027 Press', 20, `${s.prideZ} Zebra, ${prideC} Passport Community, 2 MYBOSS`],
-    ['Veterans 2027 (2027 MYBOSS only)', 2, '2 MYBOSS (18 deferred to 2028)'],
-    [`SIFP (Q4 2026 to ${s.q4Sifp2027 ? 'Q4' : 'Q3'} 2027)`, (s.sifpFP + s.sifpPP) * (s.q4Sifp2027 ? 5 : 4), `${reqFP} FastPath, ${s.sifpPP * (s.q4Sifp2027 ? 5 : 4)} Premium`],
-    ['RISE Events (Chicago, Newark, Virtual, SD)', 4, '4 Passport Premium']
+    ['Veterans 2026 Press (Nov 10, 2026)', 23, `${s.vet26Z} Zebra, ${vet26C} Passport Community (2 MYBOSS activated Q4 2026)`],
+    ['Kitty Fund 2027 Press (May 4, 2027)', 20, `${s.kittyZ} Zebra, ${kittyC} Passport Community, 2 MYBOSS (May 4)`],
+    ['Pride Fund 2027 Press (Jun 29, 2027)', 20, `${s.prideZ} Zebra, ${prideC} Passport Community, 2 MYBOSS (Jun 29)`],
+    ['Veterans 2027 Press (Nov 9, 2027)', 2, '2 MYBOSS (Nov 9); 18 deferred to 2028 cohorts'],
+    [`SIFP (Q4 2026 to ${s.q4Sifp2027 ? 'Q4' : 'Q3'} 2027)`, (s.sifpFP + s.sifpPP) * (s.q4Sifp2027 ? 5 : 4), `${reqFP} FastPath (+${reqFP} MYBOSS), ${s.sifpPP * (s.q4Sifp2027 ? 5 : 4)} Premium (+MYBOSS)`],
+    ['RISE Events (Chicago, Newark, Virtual, SD)', 4, '4 Passport Premium (+4 MYBOSS on same dates)']
   ].map(r => `<tr><td><strong>${r[0]}</strong></td><td class="num">${r[1]}</td><td>${r[2]}</td></tr>`).join('');
 }
 
