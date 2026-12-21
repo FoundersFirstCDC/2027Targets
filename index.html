@@ -4,6 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>2027 Feeder Allocation Plan</title>
+<meta name="theme-color" content="#0f172a">
+<meta name="description" content="Interactive 2027 Grant, SIFP, and RISE feeder allocation tracker.">
+<link rel="icon" type="image/png" href="./logo.png">
+<link rel="shortcut icon" type="image/png" href="./logo.png">
+<link rel="apple-touch-icon" href="./logo.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://foundersfirstcdc.github.io/2027Targets/">
+<meta property="og:title" content="2027 Feeder Allocation Plan">
+<meta property="og:description" content="Interactive 2027 Grant, SIFP, and RISE feeder allocation tracker.">
+<meta property="og:image" content="https://foundersfirstcdc.github.io/2027Targets/logo.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="2027 Feeder Allocation Plan">
+<meta name="twitter:description" content="Interactive 2027 Grant, SIFP, and RISE feeder allocation tracker.">
+<meta name="twitter:image" content="https://foundersfirstcdc.github.io/2027Targets/logo.png">
 <style>
   :root {
     --bg: #f6f8fa;
@@ -279,15 +293,13 @@
     .tab-panel { display: block !important; margin-bottom: 18px; page-break-inside: avoid; }
     .card { box-shadow: none; border-color: #cbd5e1; }
   }
+  .brand-wrap { display: flex; align-items: center; gap: 10px; } .brand-logo { width: 28px; height: 28px; object-fit: contain; border-radius: 6px; }
 </style>
 </head>
 <body>
 <div class="container">
   <header>
-    <div>
-      <h1>2027 Feeder Allocation Plan</h1>
-      <div class="subtitle">Nov 2026 to Dec 2027 seat tracker</div>
-    </div>
+    <div class="brand-wrap"><img src="./logo.png" alt="FoundersFirstCDC logo" class="brand-logo"><div><h1>2027 Feeder Allocation Plan</h1><div class="subtitle">Nov 2026 to Dec 2027 seat tracker</div></div></div>
     <div class="header-actions">
       <button id="shareBtn">Share Link</button>
       <button id="saveJsonBtn">Save JSON</button>
@@ -931,3 +943,4 @@ if (!loadFromHash()) {
 </script>
 </body>
 </html>
+
