@@ -332,6 +332,15 @@
   .event-dot:hover { transform: translate(-50%, -50%) scale(1.45); z-index: 5; }
   .gantt-swatch.dot-grant { width: 8px; height: 8px; border-radius: 50%; background: #475569; }
   .gantt-swatch.dot-rise  { width: 8px; height: 8px; border-radius: 50%; background: #0f766e; }
+  /* Draggable Swimlanes */
+  .gantt-lane { cursor: grab; transition: background 0.12s ease, opacity 0.12s ease; }
+  .gantt-lane:active { cursor: grabbing; }
+  .gantt-lane.dragging { opacity: 0.45; background: var(--surface-subtle); }
+  .gantt-lane.drag-over { border-top: 2px solid var(--accent); }
+  .drag-handle {
+    display: inline-block; margin-right: 6px; color: #94a3b8;
+    font-size: 12px; letter-spacing: -1px; user-select: none;
+  }
 </style>
 </head>
 <body>
@@ -849,7 +858,61 @@ function render() {
     ).join('');
     const eventsLaneHtml = `<div class="gantt-lane events-lane"><div class="gantt-lane-label" style="color:var(--muted);font-weight:600;font-size:11px;">Press &amp; RISE Events</div><div class="gantt-track">${dotsHtml}</div></div>`;
 
-    ganttEl.innerHTML = eventsLaneHtml + lanes.map(lane => {
+    const laneItems = [
+      { key: 'events', html: `<div class="gantt-lane events-lane" draggable="true" data-lkey="events"><div class="gantt-lane-label" style="color:var(--muted);font-weight:600;font-size:11px;"><span class="drag-handle">&#8942;&#8942;</span>Press &amp; RISE Events</div><div class="gantt-track">${dotsHtml}</div></div>` },
+      ...lanes.map(lane => {
+        const key = lane.label.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const barsHtml = lane.bars.map(b => {
+          const tCls = tierClass(b.seats, b.tgt);
+          const pct = b.tgt > 0 ? Math.round((b.seats / b.tgt) * 100) : 100;
+          const left = b.s.toFixed(2);
+          const width = Math.max(4, b.e - b.s).toFixed(2);
+          const chk = tCls === 't-met' ? '<span class="chk">&#10003;</span>' : '';
+          const idx = popData.length;
+          popData.push({ lane: lane.label, ...b, pct });
+          return `<div class="gantt-bar ${tCls}" data-gidx="${idx}" style="left:${left}%;width:${width}%">${chk}${b.name} (${b.seats}/${b.tgt})</div>`;
+        }).join('');
+        return { key, html: `<div class="gantt-lane" draggable="true" data-lkey="${key}"><div class="gantt-lane-label"><span class="drag-handle">&#8942;&#8942;</span>${lane.label}</div><div class="gantt-track">${barsHtml}</div></div>` };
+      })
+    ];
+    if (!window.__laneOrder) window.__laneOrder = laneItems.map(i => i.key);
+    laneItems.sort((a, b) => window.__laneOrder.indexOf(a.key) - window.__laneOrder.indexOf(b.key));
+    ganttEl.innerHTML = laneItems.map(i => i.html).join('');
+
+    if (!ganttEl.dataset.dragBound) {
+      ganttEl.dataset.dragBound = '1';
+      let draggedKey = null;
+      ganttEl.addEventListener('dragstart', e => {
+        const laneEl = e.target.closest('.gantt-lane');
+        if (!laneEl) return;
+        draggedKey = laneEl.dataset.lkey;
+        laneEl.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+      });
+      ganttEl.addEventListener('dragend', e => {
+        const laneEl = e.target.closest('.gantt-lane');
+        if (laneEl) laneEl.classList.remove('dragging');
+        ganttEl.querySelectorAll('.gantt-lane').forEach(el => el.classList.remove('drag-over'));
+      });
+      ganttEl.addEventListener('dragover', e => {
+        const laneEl = e.target.closest('.gantt-lane');
+        if (!laneEl || laneEl.dataset.lkey === draggedKey) return;
+        e.preventDefault();
+        ganttEl.querySelectorAll('.gantt-lane').forEach(el => el.classList.remove('drag-over'));
+        laneEl.classList.add('drag-over');
+      });
+      ganttEl.addEventListener('drop', e => {
+        const targetEl = e.target.closest('.gantt-lane');
+        if (!targetEl || !draggedKey || targetEl.dataset.lkey === draggedKey) return;
+        e.preventDefault();
+        const order = window.__laneOrder.filter(k => k !== draggedKey);
+        const targetIdx = order.indexOf(targetEl.dataset.lkey);
+        order.splice(targetIdx, 0, draggedKey);
+        window.__laneOrder = order;
+        render();
+      });
+    }
+    if (false) lanes.map(lane => {
       const barsHtml = lane.bars.map(b => {
         const tCls = tierClass(b.seats, b.tgt);
         const pct = b.tgt > 0 ? Math.round((b.seats / b.tgt) * 100) : 100;
@@ -916,19 +979,19 @@ function render() {
     const minFillPct = totalMin > 0 ? Math.round((totalUniqueReq / totalMin) * 100) : 100;
     sumEl.innerHTML = `
       <div class="gs-box">
-        <div class="gs-label">Grants / RISE to Fill</div>
-        <div class="gs-val">${totalUniqueReq}</div>
-        <div class="gs-sub">Unique 2027 seats (${reqMB} MYBOSS)</div>
+        <div class="gs-label">Grants &amp; RISE Already Coming</div>
+        <div class="gs-val">${totalUniqueReq} seats</div>
+        <div class="gs-sub">Guaranteed 2027 Grant &amp; RISE seats we must place (triggers ${reqMB} MYBOSS activations)</div>
       </div>
       <div class="gs-box">
-        <div class="gs-label">Seats Needed for Min Targets</div>
-        <div class="gs-val">${totalShortfall} <span style="font-size:13px;font-weight:600;color:var(--muted)">(${shortfallPctOfMin}%)</span></div>
-        <div class="gs-sub">Gap across ${shortCohorts.length} under-target cohort${shortCohorts.length === 1 ? '' : 's'}</div>
+        <div class="gs-label">Way to Annual Min Target</div>
+        <div class="gs-val">${minFillPct}% covered</div>
+        <div class="gs-sub">${totalUniqueReq} Grant/RISE seats toward our ${totalMin} minimum annual target</div>
       </div>
       <div class="gs-box">
-        <div class="gs-label">Min Target Coverage</div>
-        <div class="gs-val">${minFillPct}%</div>
-        <div class="gs-sub">${totalUniqueReq} of ${totalMin} min seats covered</div>
+        <div class="gs-label">Outside / Paid Seats Jay Needs</div>
+        <div class="gs-val">${totalShortfall} seats <span style="font-size:13px;font-weight:600;color:var(--muted)">(${shortfallPctOfMin}%)</span></div>
+        <div class="gs-sub">Extra recruits needed in ${shortCohorts.length} under-target cohort${shortCohorts.length === 1 ? '' : 's'} to hit every minimum</div>
       </div>`;
   }
 
@@ -978,6 +1041,7 @@ render();
   <div id="ganttPopover" role="tooltip"></div>
 </body>
 </html>
+
 
 
 
