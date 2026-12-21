@@ -361,11 +361,7 @@ function render() {
     { name: 'Passport Premium — Q1 2027', start: 'Starts Jan 2027', seats: ppQ1, target: s.tPrem / 4 },
     { name: 'Passport Premium — Q2 2027', start: 'Starts Apr 2027', seats: ppQ2, target: s.tPrem / 4 },
     { name: 'Passport Premium — Q3 2027', start: 'Starts Jul 2027', seats: ppQ3, target: s.tPrem / 4 },
-    { name: 'Passport Premium — Q4 2027', start: 'Starts Oct 2027', seats: ppQ4, target: s.tPrem / 4 },
-    { name: 'MYBOSS — Q1 2027', start: 'Matches Premium Q1 (Jan 2027)', seats: mbQ1, target: s.tMyBoss / 4 },
-    { name: 'MYBOSS — Q2 2027', start: 'FastPath Apr 19 + Premium Q2 + Kitty May 4 + Pride Jun 29', seats: mbQ2, target: s.tMyBoss / 4 },
-    { name: 'MYBOSS — Q3 2027', start: 'Matches Premium Q3 (Jul 2027)', seats: mbQ3, target: s.tMyBoss / 4 },
-    { name: 'MYBOSS — Q4 2027', start: 'FastPath Oct 25 + Premium Q4 + Veterans Nov 9', seats: mbQ4, target: s.tMyBoss / 4 }
+    { name: 'Passport Premium — Q4 2027', start: 'Starts Oct 2027', seats: ppQ4, target: s.tPrem / 4 }
   ];
   const shortCohorts = cohortList.filter(c => c.seats < Math.ceil(c.target));
   const gapsEl = document.getElementById('cohortGaps');
@@ -430,3 +426,4 @@ render();
 </script>
 </body>
 </html>
+
