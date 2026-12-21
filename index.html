@@ -70,14 +70,15 @@
     border-left: 3px solid var(--warn);
     color: #78350f;
     border-radius: 8px;
-    padding: 11px 14px;
+    padding: 12px 14px;
     font-size: 12px;
     margin-bottom: 16px;
     box-shadow: var(--shadow-sm);
   }
   .alert-banner.show { display: block; }
   .alert-title { font-weight: 700; margin-bottom: 4px; color: #92400e; }
-  .alert-list { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .alert-summary { margin-bottom: 6px; font-variant-numeric: tabular-nums; color: #78350f; }
+  .alert-list { list-style: none; display: flex; flex-wrap: wrap; gap: 5px 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
   .pills {
     display: inline-flex;
     gap: 4px;
@@ -185,6 +186,29 @@
     text-align: center;
     font-variant-numeric: tabular-nums;
   }
+  .source-box {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .source-line { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px dashed var(--border); }
+  .source-line:last-child { border-bottom: none; }
+  .source-label { font-weight: 600; color: var(--text); white-space: nowrap; }
+  .source-items { color: var(--muted); text-align: right; }
+  .source-total {
+    margin-top: 8px;
+    padding: 7px 10px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-weight: 600;
+    color: var(--text);
+    display: flex;
+    justify-content: space-between;
+  }
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 12px; }
   th, td {
@@ -246,6 +270,8 @@
     body { padding: 14px; }
     .kpi-grid { grid-template-columns: repeat(2, 1fr); }
     .split-grid { grid-template-columns: 1fr; }
+    .source-line { flex-direction: column; gap: 2px; }
+    .source-items { text-align: left; }
   }
   @media print {
     body { background: #fff; padding: 0; }
@@ -285,7 +311,7 @@
     <div class="card">
       <div class="kpi-label">Expected 2027 Seats</div>
       <div class="kpi-value" id="kpiTotal">101</div>
-      <div class="kpi-sub">All active programs</div>
+      <div class="kpi-sub">All active 2027 programs</div>
     </div>
     <div class="card">
       <div class="kpi-label">Minimum Target</div>
@@ -361,6 +387,10 @@
           <div class="section-title">Program Status</div>
           <div id="miniBars"></div>
         </div>
+        <div class="source-box">
+          <div class="section-title" style="margin-bottom:8px">2027 Seat Sources</div>
+          <div id="sourceBreakdown"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -373,7 +403,7 @@
           <tr>
             <th>Program</th>
             <th class="num">2027 Seats</th>
-            <th class="num">Grant / RISE</th>
+            <th class="num">Grant + RISE</th>
             <th class="num">Min Target</th>
             <th class="num">Variance</th>
             <th class="num">Attainment</th>
@@ -382,6 +412,9 @@
         </thead>
         <tbody id="overviewBody"></tbody>
       </table>
+      <div class="source-box" style="margin-top:14px">
+        <div id="overviewSourceNote"></div>
+      </div>
     </div>
   </section>
 
@@ -423,7 +456,7 @@
 
   <footer>
     <span>FoundersFirstCDC 2027 Targets</span>
-    <span>Baseline: 101 Grant RISE seats vs 156 min target</span>
+    <span id="footerSummary">97 Grants + 4 RISE = 101 seats in 2027 (excludes 18 in 2028)</span>
   </footer>
 </div>
 
@@ -496,9 +529,11 @@ function compute(s) {
   const mc9Overflow = Math.max(0, prideC - s.mc8Cap);
   const mc9 = mc9Overflow + s.exMC9;
 
+  // Veterans 2027 Zebra + MC 10 enroll into 2028 cohorts (excluded from 2027 target checks)
   const vet27Rem = Math.max(0, 20 - s.gMyBoss);
   const vet27Z = Math.floor(vet27Rem / 2);
   const vet27C = vet27Rem - vet27Z;
+  const deferredTo2028 = vet27Z + vet27C;
 
   const fpSpring = s.sifpFP * 2;
   const fpFall = s.sifpFP * 2;
@@ -508,11 +543,19 @@ function compute(s) {
   const zebraC2 = kittyZ + prideZ;
   const zebraTotal = zebraC1 + zebraC2;
 
+  const activeRise = [];
+  if (s.rChi) activeRise.push('Chicago');
+  if (s.rNew) activeRise.push('Newark');
+  if (s.rVir) activeRise.push('Virtual');
+  if (s.rSD) activeRise.push('San Diego');
+  const riseCount = activeRise.length;
+
   const ppQ1 = s.sifpPP;
   const ppQ2 = s.sifpPP + (s.rChi ? 1 : 0);
   const ppQ3 = s.sifpPP + (s.rNew ? 1 : 0);
   const ppQ4 = s.sifpPP + (s.rVir ? 1 : 0) + (s.rSD ? 1 : 0);
-  const ppGrantRise = ppQ1 + ppQ2 + ppQ3 + ppQ4;
+  const ppGrant = s.sifpPP * 4;
+  const ppGrantRise = ppGrant + riseCount;
   const ppTotal = ppGrantRise + s.exPrem;
 
   const mc5 = vet26C;
@@ -528,8 +571,17 @@ function compute(s) {
   const mbGrant = mbQ1 + mbQ2 + mbQ3 + mbQ4;
   const mbTotal = mbGrant + s.exMyBoss;
 
+  const vet26_2027 = vet26Z + vet26C;
+  const kitty_2027 = kittyZ + kittyC + s.gMyBoss;
+  const pride_2027 = prideZ + prideC + s.gMyBoss;
+  const sifp_2027 = (s.sifpFP + s.sifpPP) * 4;
+  const vet27_2027 = s.gMyBoss;
+
+  const totalGrants2027 = vet26_2027 + kitty_2027 + pride_2027 + sifp_2027 + vet27_2027;
+  const totalRise2027 = riseCount;
+  const totalGrantRise2027 = totalGrants2027 + totalRise2027;
+
   const totalSeats = fpTotal + zebraTotal + ppTotal + commTotal + mbTotal;
-  const totalGrantRise = fpTotal + zebraTotal + ppGrantRise + commGrant + mbGrant;
   const totalTarget = s.tFastPath + s.tZebra + s.tPrem + s.tComm + s.tMyBoss;
 
   const quarters = [
@@ -561,10 +613,11 @@ function compute(s) {
 
   return {
     vet26Z, vet26C, kittyZ, kittyC, prideZ, prideC, mc8, mc9Overflow, mc9,
-    vet27Z, vet27C, fpSpring, fpFall, fpTotal, zebraC1, zebraC2, zebraTotal,
-    ppQ1, ppQ2, ppQ3, ppQ4, ppTotal, ppGrantRise, mc5, mc6, mc7, commTotal, commGrant,
-    mbQ1, mbQ2, mbQ3, mbQ4, mbTotal, mbGrant, totalSeats, totalGrantRise, totalTarget,
-    quarters, monthlyPct
+    vet27Z, vet27C, deferredTo2028, fpSpring, fpFall, fpTotal, zebraC1, zebraC2, zebraTotal,
+    ppQ1, ppQ2, ppQ3, ppQ4, ppTotal, ppGrant, ppGrantRise, mc5, mc6, mc7, commTotal, commGrant,
+    mbQ1, mbQ2, mbQ3, mbQ4, mbTotal, mbGrant, totalSeats, totalGrants2027, totalRise2027,
+    totalGrantRise2027, totalTarget, quarters, monthlyPct,
+    vet26_2027, kitty_2027, pride_2027, sifp_2027, vet27_2027, activeRise
   };
 }
 
@@ -638,6 +691,30 @@ function render() {
   document.getElementById('kpiPct').textContent = totalPct + '%';
   document.getElementById('kpiGap').textContent = (gap >= 0 ? '+' : '') + gap;
 
+  const riseText = c.activeRise.length > 0 ? c.activeRise.join(', ') : 'None';
+  const sourceHtml = `
+    <div class="source-line">
+      <span class="source-label">Grants (${c.totalGrants2027})</span>
+      <span class="source-items">Veterans 2026 (${c.vet26_2027}) · Kitty (${c.kitty_2027}) · Pride (${c.pride_2027}) · SIFP Q4–Q3 (${c.sifp_2027}) · Veterans 2027 MYBOSS (${c.vet27_2027})</span>
+    </div>
+    <div class="source-line">
+      <span class="source-label">RISE (${c.totalRise2027})</span>
+      <span class="source-items">${riseText}</span>
+    </div>
+    <div class="source-line">
+      <span class="source-label">Excluded (${c.deferredTo2028})</span>
+      <span class="source-items">Veterans 2027 Zebra + MC 10 (2028 cohorts)</span>
+    </div>
+    <div class="source-total">
+      <span>Total required in 2027</span>
+      <span>${c.totalGrants2027} + ${c.totalRise2027} = ${c.totalGrantRise2027} seats</span>
+    </div>
+  `;
+  document.getElementById('sourceBreakdown').innerHTML = sourceHtml;
+  document.getElementById('overviewSourceNote').innerHTML = sourceHtml;
+  document.getElementById('footerSummary').textContent =
+    `${c.totalGrants2027} Grants + ${c.totalRise2027} RISE = ${c.totalGrantRise2027} seats in 2027 (excludes ${c.deferredTo2028} in 2028)`;
+
   const progs = [
     { name: 'FastPath', val: c.fpTotal, grantRise: c.fpTotal, target: s.tFastPath },
     { name: 'Zebra Leadership', val: c.zebraTotal, grantRise: c.zebraTotal, target: s.tZebra },
@@ -646,22 +723,24 @@ function render() {
     { name: 'MYBOSS', val: c.mbTotal, grantRise: c.mbGrant, target: s.tMyBoss }
   ];
 
-  // Alert when any annual target falls below expected Grant/RISE seats (with % under)
   const overAllocated = progs.filter(p => p.grantRise > 0 && p.target < p.grantRise);
+  const totalUnder = c.totalGrantRise2027 > 0 && c.totalTarget < c.totalGrantRise2027;
   const alertEl = document.getElementById('targetAlert');
-  if (overAllocated.length > 0 || (c.totalGrantRise > 0 && c.totalTarget < c.totalGrantRise)) {
+
+  if (overAllocated.length > 0 || totalUnder) {
     const items = [];
-    if (c.totalGrantRise > 0 && c.totalTarget < c.totalGrantRise) {
-      const diff = c.totalGrantRise - c.totalTarget;
-      const underPct = Math.round((diff / c.totalGrantRise) * 100);
-      items.push(`<li><strong>Total:</strong> target ${c.totalTarget} is ${diff} seats (${underPct}%) under ${c.totalGrantRise} expected grant RISE seats</li>`);
+    if (totalUnder) {
+      const diff = c.totalGrantRise2027 - c.totalTarget;
+      const underPct = Math.round((diff / c.totalGrantRise2027) * 100);
+      items.push(`<li><strong>Total 2027:</strong> target ${c.totalTarget} is ${diff} seats (${underPct}%) under ${c.totalGrantRise2027} required</li>`);
     }
     overAllocated.forEach(p => {
       const diff = p.grantRise - p.target;
       const underPct = Math.round((diff / p.grantRise) * 100);
-      items.push(`<li><strong>${p.name}:</strong> target ${p.target} is ${diff} seats (${underPct}%) under ${p.grantRise} expected grant RISE seats</li>`);
+      items.push(`<li><strong>${p.name}:</strong> target ${p.target} is ${diff} seats (${underPct}%) under ${p.grantRise} required</li>`);
     });
-    alertEl.innerHTML = `<div class="alert-title">Target Below Allocated Seats</div><ul class="alert-list">${items.join('')}</ul>`;
+    const summaryLine = `${c.totalGrants2027} grants + ${c.totalRise2027} RISE = <strong>${c.totalGrantRise2027} seats in 2027</strong>. Excludes ${c.deferredTo2028} seats starting in 2028.`;
+    alertEl.innerHTML = `<div class="alert-title">Target Below 2027 Seats</div><div class="alert-summary">${summaryLine}</div><ul class="alert-list">${items.join('')}</ul>`;
     alertEl.classList.add('show');
   } else {
     alertEl.classList.remove('show');
@@ -733,7 +812,7 @@ function render() {
     ['Veterans 2026 Press', '2026-11-10', 'National Grant', 25, `${c.vet26Z} Zebra, ${c.vet26C} MC 5, ${s.gMyBoss} MYBOSS`],
     ['Kitty Fund 2027 Press', '2027-05-04', 'National Grant', 20, `${c.kittyZ} Zebra, ${c.kittyC} MC 7, ${s.gMyBoss} MYBOSS`],
     ['Pride Fund 2027 Press', '2027-06-29', 'National Grant', 20, `${c.prideZ} Zebra, ${c.mc8} MC 8, ${c.mc9Overflow} MC 9, ${s.gMyBoss} MYBOSS`],
-    ['Veterans 2027 Press', '2027-11-09', 'National Grant', 20, `${c.vet27Z} Zebra 2028, ${c.vet27C} MC 10, ${s.gMyBoss} MYBOSS`],
+    ['Veterans 2027 Press', '2027-11-09', 'National Grant', 20, `${c.vet27Z} Zebra 2028, ${c.vet27C} MC 10 (2028), ${s.gMyBoss} MYBOSS`],
     ['Q4 2026 SIFP Press', '2027-01-21', 'SIFP', s.sifpFP + s.sifpPP, `${s.sifpFP} FastPath, ${s.sifpPP} Premium`],
     ['Q1 2027 SIFP Press', '2027-04-29', 'SIFP', s.sifpFP + s.sifpPP, `${s.sifpFP} FastPath, ${s.sifpPP} Premium`],
     ['Q2 2027 SIFP Press', '2027-07-22', 'SIFP', s.sifpFP + s.sifpPP, `${s.sifpFP} FastPath, ${s.sifpPP} Premium`],
@@ -811,13 +890,13 @@ document.getElementById('exportBtn').addEventListener('click', () => {
   const s = readState();
   const c = compute(s);
   const rows = [
-    ['Program', 'Seats', 'GrantRISE', 'Target', 'AttainmentPct'],
+    ['Program', 'Seats', 'GrantRISE2027', 'Target', 'AttainmentPct'],
     ['FastPath', c.fpTotal, c.fpTotal, s.tFastPath, pct(c.fpTotal, s.tFastPath)],
     ['Zebra Leadership', c.zebraTotal, c.zebraTotal, s.tZebra, pct(c.zebraTotal, s.tZebra)],
     ['Passport Premium', c.ppTotal, c.ppGrantRise, s.tPrem, pct(c.ppTotal, s.tPrem)],
     ['Passport Community', c.commTotal, c.commGrant, s.tComm, pct(c.commTotal, s.tComm)],
     ['MYBOSS', c.mbTotal, c.mbGrant, s.tMyBoss, pct(c.mbTotal, s.tMyBoss)],
-    ['Total', c.totalSeats, c.totalGrantRise, c.totalTarget, pct(c.totalSeats, c.totalTarget)]
+    ['Total', c.totalSeats, c.totalGrantRise2027, c.totalTarget, pct(c.totalSeats, c.totalTarget)]
   ];
   const csv = rows.map(r => r.join(',')).join('\n');
   const blob = new Blob([csv], { type: 'text/csv' });
