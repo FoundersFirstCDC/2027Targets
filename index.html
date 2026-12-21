@@ -206,7 +206,7 @@
     border-radius: 5px; font-size: 10px; font-weight: 700;
     color: #fff; display: flex; align-items: center; justify-content: center;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    padding: 0 5px; cursor: default;
+    padding: 0 5px; cursor: pointer;
   }
   .gantt-bar.ok {
     background: var(--accent);
@@ -256,6 +256,16 @@
     font-weight: 700;
   }
   .badge.t-met .chk { color: #16a34a; font-weight: 900; margin-right: 3px; }
+    .gantt-bar.t-red {
+    background: #dc2626; border: 1px solid #991b1b; color: #fff;
+    box-shadow: 0 0 8px rgba(220, 38, 38, 0.45);
+  }
+  .gantt-bar.t-yellow {
+    background: #eab308; border: 1px solid #ca8a04; color: #422006;
+  }
+  .gantt-bar.t-green {
+    background: #16a34a; border: 1px solid #15803d; color: #fff;
+  }
   .gantt-bar.t-met {
     background: #e2e8f0; border: 1px solid #94a3b8; color: #475569;
   }
@@ -788,10 +798,15 @@ function render() {
       return `<div class="gantt-lane"><div class="gantt-lane-label">${lane.label}</div><div class="gantt-track">${barsHtml}</div></div>`;
     }).join('');
 
-    const pop = document.getElementById('ganttPopover');
-    ganttEl.querySelectorAll('.gantt-bar').forEach(bar => {
-      bar.addEventListener('mouseenter', e => {
-        const d = popData[Number(bar.dataset.gidx)];
+    window.__popData = popData;
+    if (!ganttEl.dataset.popBound) {
+      ganttEl.dataset.popBound = '1';
+      ganttEl.addEventListener('mouseover', e => {
+        const bar = e.target.closest('.gantt-bar');
+        const pop = document.getElementById('ganttPopover');
+        if (!bar || !pop || !window.__popData) return;
+        const d = window.__popData[Number(bar.dataset.gidx)];
+        if (!d) return;
         const rows = d.feeders.map(f => `<li><span>${f.src}</span><span>${f.n} seat${f.n === 1 ? '' : 's'}</span></li>`).join('');
         pop.innerHTML = `<div class="gp-head">${d.lane} — ${d.name}</div>
           <div class="gp-sub">${d.dates} &middot; ${d.seats} / ${d.tgt} seats (${d.pct}%)</div>
@@ -799,14 +814,20 @@ function render() {
           <ul class="gp-list">${rows}</ul>`;
         pop.classList.add('show');
       });
-      bar.addEventListener('mousemove', e => {
-        const x = Math.min(window.innerWidth - 296, e.clientX + 14);
-        const y = Math.min(window.innerHeight - 160, e.clientY + 14);
+      ganttEl.addEventListener('mousemove', e => {
+        const pop = document.getElementById('ganttPopover');
+        if (!pop || !pop.classList.contains('show')) return;
+        const x = Math.min(window.innerWidth - 306, e.clientX + 14);
+        const y = Math.min(window.innerHeight - 170, e.clientY + 14);
         pop.style.left = x + 'px';
         pop.style.top = y + 'px';
       });
-      bar.addEventListener('mouseleave', () => pop.classList.remove('show'));
-    });
+      ganttEl.addEventListener('mouseout', e => {
+        if (!e.target.closest('.gantt-bar')) return;
+        const pop = document.getElementById('ganttPopover');
+        if (pop) pop.classList.remove('show');
+      });
+    }
   }
 
   // Summary strip right below the 2027 Target Schedule
@@ -879,6 +900,7 @@ render();
   <div id="ganttPopover" role="tooltip"></div>
 </body>
 </html>
+
 
 
 
