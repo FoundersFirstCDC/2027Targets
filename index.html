@@ -17,8 +17,6 @@
     --warn-soft: #fef3c7;
     --bad: #b91c1c;
     --bad-soft: #fee2e2;
-    --bar: #0f172a;
-    --line: #0f766e;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -35,16 +33,16 @@
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    margin-bottom: 18px;
+    margin-bottom: 14px;
   }
   h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
   .subtitle { font-size: 12px; color: var(--muted); }
-  .header-actions { display: flex; gap: 8px; }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   button {
     font: inherit;
     font-size: 12px;
     font-weight: 600;
-    padding: 7px 12px;
+    padding: 7px 11px;
     border-radius: 6px;
     border: 1px solid var(--border);
     background: var(--surface);
@@ -54,6 +52,18 @@
   button:hover { background: #f1f5f9; }
   button.primary { background: var(--text); color: #fff; border-color: var(--text); }
   button.primary:hover { background: #1e293b; }
+  .alert-banner {
+    display: none;
+    background: var(--warn-soft);
+    border: 1px solid #fcd34d;
+    color: #78350f;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  .alert-banner.show { display: block; }
   .pills {
     display: inline-flex;
     gap: 6px;
@@ -61,7 +71,7 @@
     border: 1px solid var(--border);
     padding: 4px;
     border-radius: 999px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
   }
   .pill {
     border: none;
@@ -73,6 +83,21 @@
     color: var(--muted);
   }
   .pill.active { background: var(--text); color: #fff; }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--text);
+    color: #fff;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .toast.show { opacity: 1; }
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
   .kpi-grid {
@@ -170,10 +195,16 @@
       <div class="subtitle">Nov 2026 to Dec 2027 seat tracker</div>
     </div>
     <div class="header-actions">
+      <button id="shareBtn">Share Link</button>
+      <button id="saveJsonBtn">Save JSON</button>
+      <button id="loadJsonBtn">Load JSON</button>
+      <input type="file" id="jsonFileInput" accept=".json" style="display:none">
       <button id="resetBtn">Reset Defaults</button>
       <button class="primary" id="exportBtn">Export CSV</button>
     </div>
   </header>
+
+  <div id="targetAlert" class="alert-banner" role="alert"></div>
 
   <nav class="pills" aria-label="Sections">
     <button class="pill active" data-tab="assumptions">Assumptions</button>
@@ -326,6 +357,8 @@
   </section>
 </div>
 
+<div id="toast" class="toast"></div>
+
 <script>
 const DEFAULTS = {
   tFastPath: 20, tZebra: 20, tPrem: 15, tComm: 60, tMyBoss: 41,
@@ -336,6 +369,14 @@ const DEFAULTS = {
 };
 
 const ids = Object.keys(DEFAULTS);
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
 function readState() {
   const s = {};
   ids.forEach(id => {
@@ -344,13 +385,28 @@ function readState() {
   });
   return s;
 }
-function applyDefaults() {
+
+function applyState(state) {
   ids.forEach(id => {
+    if (state[id] === undefined) return;
     const el = document.getElementById(id);
-    if (el.type === 'checkbox') el.checked = DEFAULTS[id];
-    else el.value = DEFAULTS[id];
+    if (el.type === 'checkbox') el.checked = Boolean(state[id]);
+    else el.value = Number(state[id]);
   });
   render();
+}
+
+function loadFromHash() {
+  if (!window.location.hash || !window.location.hash.startsWith('#preset=')) return false;
+  try {
+    const encoded = window.location.hash.slice(8);
+    const decoded = JSON.parse(decodeURIComponent(atob(encoded)));
+    applyState(decoded);
+    showToast('Loaded shared scenario preset');
+    return true;
+  } catch (e) {
+    return false;
+  }
 }
 
 function compute(s) {
@@ -387,19 +443,23 @@ function compute(s) {
   const ppQ3 = s.sifpPP + (s.rNew ? 1 : 0);
   const ppQ4 = s.sifpPP + (s.rVir ? 1 : 0) + (s.rSD ? 1 : 0);
   const ppTotal = ppQ1 + ppQ2 + ppQ3 + ppQ4 + s.exPrem;
+  const ppGrantRise = ppQ1 + ppQ2 + ppQ3 + ppQ4;
 
   const mc5 = vet26C;
   const mc6 = s.exMC6;
   const mc7 = kittyC;
   const commTotal = mc5 + mc6 + mc7 + mc8 + mc9;
+  const commGrant = mc5 + mc7 + mc8 + mc9Overflow;
 
   const mbQ1 = 0;
   const mbQ2 = s.gMyBoss * 2;
   const mbQ3 = 0;
   const mbQ4 = s.gMyBoss;
   const mbTotal = mbQ1 + mbQ2 + mbQ3 + mbQ4 + s.exMyBoss;
+  const mbGrant = mbQ1 + mbQ2 + mbQ3 + mbQ4;
 
   const totalSeats = fpTotal + zebraTotal + ppTotal + commTotal + mbTotal;
+  const totalGrantRise = fpTotal + zebraTotal + ppGrantRise + commGrant + mbGrant;
   const totalTarget = s.tFastPath + s.tZebra + s.tPrem + s.tComm + s.tMyBoss;
 
   const quarters = [
@@ -409,20 +469,19 @@ function compute(s) {
     fpFall + mc9 + ppQ4 + mbQ4 + s.exPrem + s.exMyBoss
   ];
 
-  // Monthly cumulative allocation based on start dates
   const mSeats = [
-    mc5 + zebraC1 + ppQ1,       // Jan
-    0,                          // Feb
-    mc6,                        // Mar
-    fpSpring + ppQ2 + mbQ2/2,   // Apr
-    zebraC2 + mc7 + mbQ2/2,     // May
-    0,                          // Jun
-    mc8 + ppQ3,                 // Jul
-    0,                          // Aug
-    mc9,                        // Sep
-    fpFall + ppQ4,              // Oct
-    mbQ4,                       // Nov
-    s.exPrem + s.exMyBoss       // Dec
+    mc5 + zebraC1 + ppQ1,
+    0,
+    mc6,
+    fpSpring + ppQ2 + mbQ2/2,
+    zebraC2 + mc7 + mbQ2/2,
+    0,
+    mc8 + ppQ3,
+    0,
+    mc9,
+    fpFall + ppQ4,
+    mbQ4,
+    s.exPrem + s.exMyBoss
   ];
   let cum = 0;
   const monthlyPct = mSeats.map(v => {
@@ -433,8 +492,9 @@ function compute(s) {
   return {
     vet26Z, vet26C, kittyZ, kittyC, prideZ, prideC, mc8, mc9Overflow, mc9,
     vet27Z, vet27C, fpSpring, fpFall, fpTotal, zebraC1, zebraC2, zebraTotal,
-    ppQ1, ppQ2, ppQ3, ppQ4, ppTotal, mc5, mc6, mc7, commTotal,
-    mbQ1, mbQ2, mbQ3, mbQ4, mbTotal, totalSeats, totalTarget, quarters, monthlyPct
+    ppQ1, ppQ2, ppQ3, ppQ4, ppTotal, ppGrantRise, mc5, mc6, mc7, commTotal, commGrant,
+    mbQ1, mbQ2, mbQ3, mbQ4, mbTotal, mbGrant, totalSeats, totalGrantRise, totalTarget,
+    quarters, monthlyPct
   };
 }
 
@@ -458,7 +518,6 @@ function renderChart(quarters, monthlyPct) {
   const mLabels = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
   let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="250" role="img" aria-label="Quarterly seats vs monthly target percent">`;
-  // Gridlines
   [0, 0.25, 0.5, 0.75, 1].forEach(f => {
     const y = padT + innerH * (1 - f);
     svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
@@ -466,7 +525,6 @@ function renderChart(quarters, monthlyPct) {
     svg += `<text x="${W-padR+6}" y="${y+4}" text-anchor="start" font-size="10" fill="#0f766e">${Math.round(maxP*f)}%</text>`;
   });
 
-  // Bars for Quarters
   const barW = 46;
   quarters.forEach((q, i) => {
     const cx = padL + (innerW / 4) * (i + 0.5);
@@ -477,7 +535,6 @@ function renderChart(quarters, monthlyPct) {
     svg += `<text x="${cx}" y="${H-10}" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">${qLabels[i]}</text>`;
   });
 
-  // Line for Monthly Cumulative %
   const pts = monthlyPct.map((p, i) => {
     const x = padL + (innerW / 11) * i;
     const y = padT + innerH - (p / maxP) * innerH;
@@ -511,15 +568,30 @@ function render() {
   document.getElementById('kpiPct').textContent = totalPct + '%';
   document.getElementById('kpiGap').textContent = (gap >= 0 ? '+' : '') + gap;
 
-  renderChart(c.quarters, c.monthlyPct);
-
   const progs = [
-    { name: 'FastPath', val: c.fpTotal, target: s.tFastPath },
-    { name: 'Zebra Leadership', val: c.zebraTotal, target: s.tZebra },
-    { name: 'Passport Premium', val: c.ppTotal, target: s.tPrem },
-    { name: 'Passport Community', val: c.commTotal, target: s.tComm },
-    { name: 'MYBOSS', val: c.mbTotal, target: s.tMyBoss }
+    { name: 'FastPath', val: c.fpTotal, grantRise: c.fpTotal, target: s.tFastPath },
+    { name: 'Zebra Leadership', val: c.zebraTotal, grantRise: c.zebraTotal, target: s.tZebra },
+    { name: 'Passport Premium', val: c.ppTotal, grantRise: c.ppGrantRise, target: s.tPrem },
+    { name: 'Passport Community', val: c.commTotal, grantRise: c.commGrant, target: s.tComm },
+    { name: 'MYBOSS', val: c.mbTotal, grantRise: c.mbGrant, target: s.tMyBoss }
   ];
+
+  // Check if any annual target falls below allocated expected Grant & RISE seats
+  const overAllocated = progs.filter(p => p.target < p.grantRise);
+  const alertEl = document.getElementById('targetAlert');
+  if (overAllocated.length > 0 || c.totalTarget < c.totalGrantRise) {
+    const msgs = overAllocated.map(p => `${p.name} (target ${p.target} below ${p.grantRise} grant/RISE seats)`);
+    if (c.totalTarget < c.totalGrantRise) {
+      msgs.unshift(`Total target (${c.totalTarget}) below total grant/RISE seats (${c.totalGrantRise})`);
+    }
+    alertEl.textContent = 'Target below allocated seats: ' + msgs.join(' | ');
+    alertEl.classList.add('show');
+  } else {
+    alertEl.classList.remove('show');
+    alertEl.textContent = '';
+  }
+
+  renderChart(c.quarters, c.monthlyPct);
 
   document.getElementById('miniBars').innerHTML = progs.map(p => {
     const pp = pct(p.val, p.target);
@@ -533,8 +605,8 @@ function render() {
   document.getElementById('overviewBody').innerHTML = progs.map(p => {
     const pp = pct(p.val, p.target);
     const v = p.val - p.target;
-    const cls = badgeClass(pp);
-    const label = pp >= 100 ? 'On target' : pp >= 65 ? 'Close' : 'Gap';
+    const cls = p.target < p.grantRise ? 'warn' : badgeClass(pp);
+    const label = p.target < p.grantRise ? 'Target below seats' : (pp >= 100 ? 'On target' : pp >= 65 ? 'Close' : 'Gap');
     return `<tr>
       <td><strong>${p.name}</strong></td>
       <td class="num">${p.val}</td>
@@ -606,7 +678,55 @@ document.querySelectorAll('.pill').forEach(btn => {
 });
 
 ids.forEach(id => document.getElementById(id).addEventListener('input', render));
-document.getElementById('resetBtn').addEventListener('click', applyDefaults);
+document.getElementById('resetBtn').addEventListener('click', () => {
+  history.replaceState(null, '', window.location.pathname);
+  applyState(DEFAULTS);
+  showToast('Reset to baseline plan');
+});
+
+document.getElementById('shareBtn').addEventListener('click', () => {
+  const s = readState();
+  const encoded = btoa(encodeURIComponent(JSON.stringify(s)));
+  const url = `${window.location.origin}${window.location.pathname}#preset=${encoded}`;
+  window.location.hash = 'preset=' + encoded;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(() => showToast('Share link copied to clipboard'));
+  } else {
+    showToast('URL updated — copy from address bar');
+  }
+});
+
+document.getElementById('saveJsonBtn').addEventListener('click', () => {
+  const s = readState();
+  const blob = new Blob([JSON.stringify(s, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '2027-feeder-preset.json';
+  a.click();
+  showToast('Saved JSON preset');
+});
+
+document.getElementById('loadJsonBtn').addEventListener('click', () => {
+  document.getElementById('jsonFileInput').click();
+});
+
+document.getElementById('jsonFileInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      applyState(data);
+      showToast('Loaded JSON preset');
+    } catch (err) {
+      showToast('Invalid JSON file');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
 document.getElementById('exportBtn').addEventListener('click', () => {
   const s = readState();
   const c = compute(s);
@@ -617,7 +737,7 @@ document.getElementById('exportBtn').addEventListener('click', () => {
     ['Passport Premium', c.ppTotal, s.tPrem, pct(c.ppTotal, s.tPrem)],
     ['Passport Community', c.commTotal, s.tComm, pct(c.commTotal, s.tComm)],
     ['MYBOSS', c.mbTotal, s.tMyBoss, pct(c.mbTotal, s.tMyBoss)],
-    ['Total', c.totalSeats, c.totalTarget, pct(c.totalSeats, c.totalTarget)]
+    ['Total', c.totalSeats, c.totalTarget, pct(c.totalSeats, s.tTarget)]
   ];
   const csv = rows.map(r => r.join(',')).join('\n');
   const blob = new Blob([csv], { type: 'text/csv' });
@@ -627,7 +747,9 @@ document.getElementById('exportBtn').addEventListener('click', () => {
   a.click();
 });
 
-render();
+if (!loadFromHash()) {
+  render();
+}
 </script>
 </body>
 </html>
