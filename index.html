@@ -357,6 +357,7 @@
           <div class="group-label">SIFP Per Cycle</div>
           <div class="row"><label for="sifpFP">FastPath seats</label><input type="number" id="sifpFP" value="6" min="0" max="20"></div>
           <div class="row"><label for="sifpPP">Passport Premium seats</label><input type="number" id="sifpPP" value="2" min="0" max="10"></div>
+          <div class="row"><label for="q4Sifp2027">Q4 2027 SIFP to 2027</label><input type="checkbox" id="q4Sifp2027"></div>
         </div>
 
         <div class="control-group">
@@ -438,7 +439,7 @@
 
   <section id="tab-events" class="tab-panel">
     <div class="card table-wrap">
-      <div class="section-title">12 Feeder Events</div>
+      <div class="section-title">13 Feeder Events</div>
       <table>
         <thead>
           <tr>
@@ -456,7 +457,7 @@
 
   <footer>
     <span>FoundersFirstCDC 2027 Targets</span>
-    <span id="footerSummary">97 Grants + 4 RISE = 101 seats in 2027 (excludes 18 in 2028)</span>
+    <span id="footerSummary">97 Grants + 4 RISE = 101 seats in 2027 (excludes 26 in 2028)</span>
   </footer>
 </div>
 
@@ -466,7 +467,7 @@
 const DEFAULTS = {
   tFastPath: 20, tZebra: 20, tPrem: 15, tComm: 60, tMyBoss: 41,
   gMyBoss: 2, vet26Z: 11, kittyZ: 9, prideZ: 0, mc8Cap: 18,
-  sifpFP: 6, sifpPP: 2,
+  sifpFP: 6, sifpPP: 2, q4Sifp2027: false,
   rChi: true, rNew: true, rVir: true, rSD: true,
   exPrem: 0, exMC6: 0, exMC9: 0, exMyBoss: 0
 };
@@ -529,14 +530,19 @@ function compute(s) {
   const mc9Overflow = Math.max(0, prideC - s.mc8Cap);
   const mc9 = mc9Overflow + s.exMC9;
 
-  // Veterans 2027 Zebra + MC 10 enroll into 2028 cohorts (excluded from 2027 target checks)
+  // Veterans 2027 Zebra + MC 10 enroll into 2028 cohorts
   const vet27Rem = Math.max(0, 20 - s.gMyBoss);
   const vet27Z = Math.floor(vet27Rem / 2);
   const vet27C = vet27Rem - vet27Z;
-  const deferredTo2028 = vet27Z + vet27C;
+  const q4SifpSeats = s.sifpFP + s.sifpPP;
+  const deferredTo2028 = vet27Z + vet27C + (s.q4Sifp2027 ? 0 : q4SifpSeats);
+
+  // Q4 2027 SIFP optionally pulls into 2027 Fall Cohort 2 and Q4 Premium
+  const q4FpAdd = s.q4Sifp2027 ? s.sifpFP : 0;
+  const q4PpAdd = s.q4Sifp2027 ? s.sifpPP : 0;
 
   const fpSpring = s.sifpFP * 2;
-  const fpFall = s.sifpFP * 2;
+  const fpFall = s.sifpFP * 2 + q4FpAdd;
   const fpTotal = fpSpring + fpFall;
 
   const zebraC1 = vet26Z;
@@ -553,8 +559,8 @@ function compute(s) {
   const ppQ1 = s.sifpPP;
   const ppQ2 = s.sifpPP + (s.rChi ? 1 : 0);
   const ppQ3 = s.sifpPP + (s.rNew ? 1 : 0);
-  const ppQ4 = s.sifpPP + (s.rVir ? 1 : 0) + (s.rSD ? 1 : 0);
-  const ppGrant = s.sifpPP * 4;
+  const ppQ4 = s.sifpPP + (s.rVir ? 1 : 0) + (s.rSD ? 1 : 0) + q4PpAdd;
+  const ppGrant = s.sifpPP * 4 + q4PpAdd;
   const ppGrantRise = ppGrant + riseCount;
   const ppTotal = ppGrantRise + s.exPrem;
 
@@ -574,7 +580,7 @@ function compute(s) {
   const vet26_2027 = vet26Z + vet26C;
   const kitty_2027 = kittyZ + kittyC + s.gMyBoss;
   const pride_2027 = prideZ + prideC + s.gMyBoss;
-  const sifp_2027 = (s.sifpFP + s.sifpPP) * 4;
+  const sifp_2027 = (s.sifpFP + s.sifpPP) * 4 + (s.q4Sifp2027 ? q4SifpSeats : 0);
   const vet27_2027 = s.gMyBoss;
 
   const totalGrants2027 = vet26_2027 + kitty_2027 + pride_2027 + sifp_2027 + vet27_2027;
@@ -613,11 +619,11 @@ function compute(s) {
 
   return {
     vet26Z, vet26C, kittyZ, kittyC, prideZ, prideC, mc8, mc9Overflow, mc9,
-    vet27Z, vet27C, deferredTo2028, fpSpring, fpFall, fpTotal, zebraC1, zebraC2, zebraTotal,
+    vet27Z, vet27C, q4SifpSeats, deferredTo2028, fpSpring, fpFall, fpTotal, zebraC1, zebraC2, zebraTotal,
     ppQ1, ppQ2, ppQ3, ppQ4, ppTotal, ppGrant, ppGrantRise, mc5, mc6, mc7, commTotal, commGrant,
     mbQ1, mbQ2, mbQ3, mbQ4, mbTotal, mbGrant, totalSeats, totalGrants2027, totalRise2027,
     totalGrantRise2027, totalTarget, quarters, monthlyPct,
-    vet26_2027, kitty_2027, pride_2027, sifp_2027, vet27_2027, activeRise
+    vet26_2027, kitty_2027, pride_2027, sifp_2027, vet27_2027, activeRise, q4FpAdd, q4PpAdd
   };
 }
 
@@ -692,10 +698,15 @@ function render() {
   document.getElementById('kpiGap').textContent = (gap >= 0 ? '+' : '') + gap;
 
   const riseText = c.activeRise.length > 0 ? c.activeRise.join(', ') : 'None';
+  const sifpLabel = s.q4Sifp2027 ? 'SIFP Q4 2026 to Q4 2027' : 'SIFP Q4 2026 to Q3 2027';
+  const exclText = s.q4Sifp2027
+    ? 'Veterans 2027 Zebra + MC 10 (2028 cohorts)'
+    : `Veterans 2027 Zebra + MC 10 (${c.vet27Z + c.vet27C}) · Q4 2027 SIFP (${c.q4SifpSeats}) to 2028`;
+
   const sourceHtml = `
     <div class="source-line">
       <span class="source-label">Grants (${c.totalGrants2027})</span>
-      <span class="source-items">Veterans 2026 (${c.vet26_2027}) · Kitty (${c.kitty_2027}) · Pride (${c.pride_2027}) · SIFP Q4–Q3 (${c.sifp_2027}) · Veterans 2027 MYBOSS (${c.vet27_2027})</span>
+      <span class="source-items">Veterans 2026 (${c.vet26_2027}) · Kitty (${c.kitty_2027}) · Pride (${c.pride_2027}) · ${sifpLabel} (${c.sifp_2027}) · Veterans 2027 MYBOSS (${c.vet27_2027})</span>
     </div>
     <div class="source-line">
       <span class="source-label">RISE (${c.totalRise2027})</span>
@@ -703,7 +714,7 @@ function render() {
     </div>
     <div class="source-line">
       <span class="source-label">Excluded (${c.deferredTo2028})</span>
-      <span class="source-items">Veterans 2027 Zebra + MC 10 (2028 cohorts)</span>
+      <span class="source-items">${exclText}</span>
     </div>
     <div class="source-total">
       <span>Total required in 2027</span>
@@ -776,10 +787,13 @@ function render() {
     </tr>`;
   }).join('');
 
+  const fpFallSrc = s.q4Sifp2027 ? 'Q2, Q3, Q4 2027 SIFP' : 'Q2 2027 + Q3 2027 SIFP';
+  const ppQ4Src = s.q4Sifp2027 ? 'Q3 + Q4 SIFP + Virtual + SD' : 'Q3 SIFP + Virtual + SD';
+
   const cohortRows = [
     ['FastPath', '', c.fpTotal, 'SIFP cycles', pct(c.fpTotal, s.tFastPath), true],
     ['Spring Cohort 1', '2027-04-19 to 2027-05-28', c.fpSpring, 'Q4 2026 + Q1 2027 SIFP', pct(c.fpSpring, s.tFastPath), false],
-    ['Fall Cohort 2', '2027-10-25 to 2027-12-10', c.fpFall, 'Q2 2027 + Q3 2027 SIFP', pct(c.fpFall, s.tFastPath), false],
+    ['Fall Cohort 2', '2027-10-25 to 2027-12-10', c.fpFall, fpFallSrc, pct(c.fpFall, s.tFastPath), false],
     ['Zebra Leadership', '', c.zebraTotal, 'National grants', pct(c.zebraTotal, s.tZebra), true],
     ['2027 Cohort 1', '2027-01-21 to 2027-04-29', c.zebraC1, 'Veterans 2026', pct(c.zebraC1, s.tZebra), false],
     ['2027 Cohort 2', '2027-05-20 to 2027-08-26', c.zebraC2, 'Kitty 2027 / Pride add', pct(c.zebraC2, s.tZebra), false],
@@ -787,7 +801,7 @@ function render() {
     ['Q1 2027', 'Jan to Mar 2027', c.ppQ1, 'Q4 2026 SIFP', pct(c.ppQ1, s.tPrem), false],
     ['Q2 2027', 'Apr to Jun 2027', c.ppQ2, 'Q1 SIFP + Chicago RISE', pct(c.ppQ2, s.tPrem), false],
     ['Q3 2027', 'Jul to Sep 2027', c.ppQ3, 'Q2 SIFP + Newark RISE', pct(c.ppQ3, s.tPrem), false],
-    ['Q4 2027', 'Oct to Dec 2027', c.ppQ4, 'Q3 SIFP + Virtual + SD', pct(c.ppQ4, s.tPrem), false],
+    ['Q4 2027', 'Oct to Dec 2027', c.ppQ4, ppQ4Src, pct(c.ppQ4, s.tPrem), false],
     ['Passport Community', '', c.commTotal, 'National grants + extra', pct(c.commTotal, s.tComm), true],
     ['MC 5 Marketing', '2027-01-12 to 2027-03-02', c.mc5, 'Veterans 2026', pct(c.mc5, s.tComm), false],
     ['MC 6 Operations', '2027-03-16 to 2027-05-04', c.mc6, 'Pipeline fill', pct(c.mc6, s.tComm), false],
@@ -808,6 +822,10 @@ function render() {
     </tr>`
   ).join('');
 
+  const q4SifpAlloc = s.q4Sifp2027
+    ? `${s.sifpFP} FastPath 2027, ${s.sifpPP} Premium 2027`
+    : `${s.sifpFP} FastPath 2028, ${s.sifpPP} Premium 2028`;
+
   const events = [
     ['Veterans 2026 Press', '2026-11-10', 'National Grant', 25, `${c.vet26Z} Zebra, ${c.vet26C} MC 5, ${s.gMyBoss} MYBOSS`],
     ['Kitty Fund 2027 Press', '2027-05-04', 'National Grant', 20, `${c.kittyZ} Zebra, ${c.kittyC} MC 7, ${s.gMyBoss} MYBOSS`],
@@ -817,6 +835,7 @@ function render() {
     ['Q1 2027 SIFP Press', '2027-04-29', 'SIFP', s.sifpFP + s.sifpPP, `${s.sifpFP} FastPath, ${s.sifpPP} Premium`],
     ['Q2 2027 SIFP Press', '2027-07-22', 'SIFP', s.sifpFP + s.sifpPP, `${s.sifpFP} FastPath, ${s.sifpPP} Premium`],
     ['Q3 2027 SIFP Press', '2027-10-28', 'SIFP', s.sifpFP + s.sifpPP, `${s.sifpFP} FastPath, ${s.sifpPP} Premium`],
+    ['Q4 2027 SIFP Press', 'TBD (2028 cycle)', 'SIFP', s.sifpFP + s.sifpPP, q4SifpAlloc],
     ['Chicago RISE', '2027-04-27', 'RISE', s.rChi ? 1 : 0, s.rChi ? '1 Premium Q2' : 'Off'],
     ['Newark RISE', '2027-06-10', 'RISE', s.rNew ? 1 : 0, s.rNew ? '1 Premium Q3' : 'Off'],
     ['Virtual RISE', '2027-10-09', 'RISE', s.rVir ? 1 : 0, s.rVir ? '1 Premium Q4' : 'Off'],
