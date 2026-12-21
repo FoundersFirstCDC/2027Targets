@@ -132,6 +132,23 @@
   .gap-meta { color: var(--muted); font-size: 11px; }
 
   @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } .split-grid { grid-template-columns: 1fr; } .hover-bubble { right: auto; left: 0; } }
+  button.shawn-mega-btn {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding: 12px 24px;
+    border-radius: 10px;
+    border: 2px solid #0f766e;
+    background: #ccfbf1;
+    color: #064e3b;
+    box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22);
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  button.shawn-mega-btn:hover {
+    background: #99f6e4;
+    transform: translateY(-1px) scale(1.03);
+  }
 </style>
 </head>
 <body>
@@ -145,8 +162,8 @@
       </div>
     </div>
     <div class="header-actions">
-      <button class="preset-btn" id="shawnBtn">Load Shawn's Caps</button>
-      <button id="resetBtn">Reset Baseline (156)</button>
+      <button class="shawn-mega-btn" id="shawnBtn" title="Shawn Merker's Dec 17 budgeted numbers">SHAWN'S BUDGET</button>
+      <button id="resetBtn" title="Baseline FFCDC MOU Targets">Baseline</button>
       <button class="primary" id="exportBtn">Export CSV</button>
       <div class="alert-anchor" tabindex="0" aria-label="Grant fit status">
         <span id="statusPill" class="status-pill good"><span class="status-dot"></span><span id="statusPillText">All Grants Fit</span></span>
@@ -426,4 +443,5 @@ render();
 </script>
 </body>
 </html>
+
 
