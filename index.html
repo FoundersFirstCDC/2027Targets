@@ -170,11 +170,11 @@
     <div class="card">
       <div class="kpi-label">Cohort Capacity</div>
       <div class="kpi-value" id="kpiCap">156</div>
-      <div class="kpi-sub">Excl. Passport Standard</div>
+      <div class="kpi-sub">Excl. On-Demand</div>
     </div>
     <div class="card">
-      <div class="kpi-label">Passport Standard</div>
-      <div class="kpi-value" id="kpiStd">0</div>
+      <div class="kpi-label">Passport Standard (On-Demand)</div>
+      <div class="kpi-value" id="kpiStd">2,000</div>
       <div class="kpi-sub">Non-grant capacity</div>
     </div>
     <div class="card">
@@ -194,7 +194,7 @@
           <div class="row"><label for="tPrem">Passport Premium</label><input type="number" id="tPrem" value="15" min="0"></div>
           <div class="row"><label for="tComm">Passport Community</label><input type="number" id="tComm" value="60" min="0"></div>
           <div class="row"><label for="tMyBoss">MYBOSS</label><input type="number" id="tMyBoss" value="41" min="0"></div>
-          <div class="row"><label for="tStd">Passport Standard</label><input type="number" id="tStd" value="0" min="0"></div>
+          <div class="row"><label for="tStd">Passport Standard (On-Demand)</label><input type="number" id="tStd" value="2000" min="0"></div>
         </div>
         <div class="control-group">
           <div class="group-label">SIFP &amp; National Grant Splits</div>
@@ -252,7 +252,7 @@
 </div>
 
 <script>
-const BASELINE = { tFastPath: 20, tZebra: 20, tPrem: 15, tComm: 60, tMyBoss: 41, tStd: 0, sifpFP: 6, sifpPP: 2, q4Sifp2027: false, vet26Z: 11, kittyZ: 9, prideZ: 0 };
+const BASELINE = { tFastPath: 20, tZebra: 20, tPrem: 15, tComm: 60, tMyBoss: 41, tStd: 2000, sifpFP: 6, sifpPP: 2, q4Sifp2027: false, vet26Z: 11, kittyZ: 9, prideZ: 0 };
 const SHAWN    = { tFastPath: 20, tZebra: 20, tPrem: 12, tComm: 12, tMyBoss: 40, tStd: 1700, sifpFP: 6, sifpPP: 2, q4Sifp2027: false, vet26Z: 11, kittyZ: 9, prideZ: 0 };
 const ids = Object.keys(BASELINE);
 
@@ -383,7 +383,7 @@ function render() {
       <td class="num">${diff >= 0 ? '+' + diff : diff}</td>
       <td><span class="badge ${over ? 'bad' : 'ok'}">${over ? 'Short ' + (-diff) : 'Fits'}</span></td>
     </tr>`;
-  }).join('') + `<tr><td><strong>Passport Standard</strong></td><td class="num">0</td><td class="num">${s.tStd.toLocaleString()}</td><td class="num">+${s.tStd.toLocaleString()}</td><td><span class="badge ok">Non-grant</span></td></tr>`;
+  }).join('') + `<tr><td><strong>Passport Standard (On-Demand)</strong></td><td class="num">0</td><td class="num">${s.tStd.toLocaleString()}</td><td class="num">+${s.tStd.toLocaleString()}</td><td><span class="badge ok">Non-grant</span></td></tr>`;
 
   document.getElementById('eventsBody').innerHTML = [
     ['Veterans 2026 Press', 23, `${s.vet26Z} Zebra, ${vet26C} Passport Community`],
@@ -408,7 +408,7 @@ document.getElementById('shawnBtn').addEventListener('click', () => apply(SHAWN)
 document.getElementById('resetBtn').addEventListener('click', () => apply(BASELINE));
 document.getElementById('exportBtn').addEventListener('click', () => {
   const s = read();
-  const rows = [['Program','Cap'], ['FastPath',s.tFastPath], ['Zebra',s.tZebra], ['Premium',s.tPrem], ['Community',s.tComm], ['MYBOSS',s.tMyBoss], ['PassportStandard',s.tStd]];
+  const rows = [['Program','Cap'], ['FastPath',s.tFastPath], ['Zebra',s.tZebra], ['Premium',s.tPrem], ['Community',s.tComm], ['MYBOSS',s.tMyBoss], ['PassportStandardOnDemand',s.tStd]];
   const blob = new Blob([rows.map(r=>r.join(',')).join('\n')], { type: 'text/csv' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '2027-capacity-plan.csv'; a.click();
 });
