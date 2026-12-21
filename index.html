@@ -106,10 +106,31 @@
   .progress-track { height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
   .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; }
   .progress-fill.bad { background: var(--bad); }
-  .gap-box { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 14px; }
-  .gap-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+
+  /* Collapsible Accordion */
+  details.accordion {
+    margin-top: 14px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; box-shadow: var(--shadow-sm); overflow: hidden;
+  }
+  details.accordion summary {
+    list-style: none; cursor: pointer; padding: 13px 16px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; font-weight: 700; user-select: none;
+  }
+  details.accordion summary::-webkit-details-marker { display: none; }
+  details.accordion summary:hover { background: var(--surface-subtle); }
+  .acc-left { display: inline-flex; align-items: center; gap: 8px; }
+  .acc-chevron {
+    display: inline-block; width: 0; height: 0;
+    border-top: 4px solid transparent; border-bottom: 4px solid transparent;
+    border-left: 5px solid var(--muted); transition: transform 0.15s ease;
+  }
+  details.accordion[open] .acc-chevron { transform: rotate(90deg); }
+  .acc-body { padding: 0 16px 12px 16px; border-top: 1px solid var(--border); }
+  .gap-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
   .gap-row:last-child { border-bottom: none; }
   .gap-meta { color: var(--muted); font-size: 11px; }
+
   @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } .split-grid { grid-template-columns: 1fr; } .hover-bubble { right: auto; left: 0; } }
 </style>
 </head>
@@ -189,11 +210,6 @@
       <div class="card">
         <div class="section-title">Grant Fit by Program</div>
         <div id="miniBars"></div>
-
-        <div class="gap-box">
-          <div class="section-title" style="margin-bottom:8px">Cohorts Below Minimum Target</div>
-          <div id="cohortGaps"></div>
-        </div>
       </div>
     </div>
   </section>
@@ -214,6 +230,14 @@
         <tbody id="overviewBody"></tbody>
       </table>
     </div>
+
+    <details class="accordion" id="cohortsAccordion">
+      <summary>
+        <span class="acc-left"><span class="acc-chevron"></span><span>Cohorts Below Minimum Target</span></span>
+        <span id="cohortGapBadge" class="badge warn">0</span>
+      </summary>
+      <div class="acc-body" id="cohortGaps"></div>
+    </details>
   </section>
 
   <section id="tab-events" class="tab-panel">
@@ -309,7 +333,7 @@ function render() {
     </div>`;
   }).join('');
 
-  // Specific Cohorts Below Minimum Target (with start dates)
+  // Specific Cohorts Below Minimum Target (in Overview accordion)
   const cohortList = [
     { name: 'FastPath — Spring Cohort 1', start: 'Starts Apr 19, 2027', seats: s.sifpFP * 2, target: s.tFastPath / 2 },
     { name: 'FastPath — Fall Cohort 2', start: 'Starts Oct 25, 2027', seats: s.sifpFP * 2 + q4Fp, target: s.tFastPath / 2 },
@@ -331,9 +355,14 @@ function render() {
   ];
   const shortCohorts = cohortList.filter(c => c.seats < Math.ceil(c.target));
   const gapsEl = document.getElementById('cohortGaps');
+  const gapBadge = document.getElementById('cohortGapBadge');
   if (shortCohorts.length === 0) {
+    gapBadge.className = 'badge ok';
+    gapBadge.textContent = '0 short';
     gapsEl.innerHTML = `<div class="gap-row"><span>All 2027 cohorts meet their minimum target.</span><span class="badge ok">Good</span></div>`;
   } else {
+    gapBadge.className = 'badge warn';
+    gapBadge.textContent = `${shortCohorts.length} short`;
     gapsEl.innerHTML = shortCohorts.map(c => {
       const tgt = Math.ceil(c.target);
       const short = tgt - c.seats;
