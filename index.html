@@ -151,16 +151,14 @@
   .shawn-logo-popup {
     position: absolute; top: calc(100% + 10px); left: 50%;
     transform: translateX(-50%) translateY(-6px);
-    background: var(--surface); border: 2px solid #0f766e;
-    border-radius: 12px; padding: 10px;
-    box-shadow: var(--shadow-lg);
+    background: transparent; border: none; padding: 0; box-shadow: none;
     opacity: 0; visibility: hidden; pointer-events: none;
     transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
     z-index: 60;
   }
   .shawn-logo-popup img {
     width: 72px; height: 72px; object-fit: contain; display: block;
-    border-radius: 8px;
+    border-radius: 50%;
   }
   .shawn-anchor:hover .shawn-logo-popup,
   .shawn-anchor:focus-within .shawn-logo-popup {
@@ -188,7 +186,7 @@
       </div>
     </div>
     <div class="header-actions">
-      <div class="shawn-anchor"><button class="shawn-mega-btn" id="shawnBtn" title="Shawn Merker's Dec 17 budgeted numbers (0 minimums)">SHAWN'S BUDGET</button><div class="shawn-logo-popup" aria-hidden="true"><img src="./logo.png" alt="Logo"></div></div>
+      <div class="shawn-anchor"><button class="shawn-mega-btn" id="shawnBtn" title="Shawn Merker's Dec 17 budgeted numbers (0 minimums)">SHAWN'S BUDGET</button><div class="shawn-logo-popup" aria-hidden="true"><img src="./logo.png" alt=""></div></div>
       <button id="resetBtn" title="Baseline FFCDC MOU Targets &amp; Max Caps">Baseline</button>
       <button class="primary" id="exportBtn">Export CSV</button>
       <div class="alert-anchor" tabindex="0" aria-label="Grant fit status">
@@ -510,4 +508,5 @@ render();
 </script>
 </body>
 </html>
+
 
