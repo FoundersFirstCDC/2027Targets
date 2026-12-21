@@ -318,6 +318,20 @@
   .gs-val   { font-size: 17px; font-weight: 700; color: var(--text); margin-top: 2px; font-variant-numeric: tabular-nums; }
   .gs-sub   { font-size: 11px; color: var(--muted); }
   .gantt-inner { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+  /* Subtle Event Dots Lane on 2027 Target Schedule */
+  .gantt-lane.events-lane { padding: 7px 0; }
+  .gantt-lane.events-lane .gantt-track { height: 22px; background: var(--surface-subtle); }
+  .event-dot {
+    position: absolute; top: 50%; transform: translate(-50%, -50%);
+    width: 10px; height: 10px; border-radius: 50%;
+    cursor: pointer; border: 1.5px solid #fff;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .event-dot.grant { background: #475569; box-shadow: 0 0 0 1px #94a3b8; }
+  .event-dot.rise  { background: #0f766e; box-shadow: 0 0 0 1px #5eead4; }
+  .event-dot:hover { transform: translate(-50%, -50%) scale(1.45); z-index: 5; }
+  .gantt-swatch.dot-grant { width: 8px; height: 8px; border-radius: 50%; background: #475569; }
+  .gantt-swatch.dot-rise  { width: 8px; height: 8px; border-radius: 50%; background: #0f766e; }
 </style>
 </head>
 <body>
@@ -786,7 +800,56 @@ function render() {
   const popData = [];
   const ganttEl = document.getElementById('ganttChart');
   if (ganttEl) {
-    ganttEl.innerHTML = lanes.map(lane => {
+    const eventDots = [
+      {
+        type: 'grant', label: 'Kitty Fund 2027 Press', date: 'May 4, 2027',
+        x: pctMonth(5, 4), total: 20,
+        feeders: [
+          { src: 'Zebra Cohort 2 (May 20)', n: s.kittyZ },
+          { src: 'Passport Community MC 7 (May 18)', n: kittyC },
+          { src: 'MYBOSS (May 4)', n: 2 }
+        ]
+      },
+      {
+        type: 'grant', label: 'Pride Fund 2027 Press', date: 'Jun 29, 2027',
+        x: pctMonth(6, 29), total: 20,
+        feeders: [
+          { src: 'Zebra Cohort 2 (May 20)', n: s.prideZ },
+          { src: 'Passport Community MC 8 (Jul 20)', n: prideC },
+          { src: 'MYBOSS (Jun 29)', n: 2 }
+        ]
+      },
+      {
+        type: 'grant', label: 'Veterans 2027 Press', date: 'Nov 9, 2027',
+        x: pctMonth(11, 9), total: 20,
+        feeders: [
+          { src: 'MYBOSS (Nov 9)', n: 2 },
+          { src: 'Deferred to 2028 Cohorts', n: 18 }
+        ]
+      },
+      {
+        type: 'rise', label: 'RISE Chicago', date: 'Apr 2027 (Q2)',
+        x: pctMonth(4, 15), total: 1,
+        feeders: [{ src: 'Passport Premium Q2 (+MYBOSS)', n: 1 }]
+      },
+      {
+        type: 'rise', label: 'RISE Newark', date: 'Jul 2027 (Q3)',
+        x: pctMonth(7, 15), total: 1,
+        feeders: [{ src: 'Passport Premium Q3 (+MYBOSS)', n: 1 }]
+      },
+      {
+        type: 'rise', label: 'RISE Virtual & San Diego', date: 'Oct 2027 (Q4)',
+        x: pctMonth(10, 15), total: 2,
+        feeders: [{ src: 'Passport Premium Q4 (+MYBOSS)', n: 2 }]
+      }
+    ];
+    window.__eventDots = eventDots;
+    const dotsHtml = eventDots.map((ev, i) =>
+      `<div class="event-dot ${ev.type}" data-eidx="${i}" style="left:${ev.x.toFixed(2)}%"></div>`
+    ).join('');
+    const eventsLaneHtml = `<div class="gantt-lane events-lane"><div class="gantt-lane-label" style="color:var(--muted);font-weight:600;font-size:11px;">Press &amp; RISE Events</div><div class="gantt-track">${dotsHtml}</div></div>`;
+
+    ganttEl.innerHTML = eventsLaneHtml + lanes.map(lane => {
       const barsHtml = lane.bars.map(b => {
         const tCls = tierClass(b.seats, b.tgt);
         const pct = b.tgt > 0 ? Math.round((b.seats / b.tgt) * 100) : 100;
@@ -804,6 +867,19 @@ function render() {
     if (!ganttEl.dataset.popBound) {
       ganttEl.dataset.popBound = '1';
       ganttEl.addEventListener('mouseover', e => {
+        const dot = e.target.closest('.event-dot');
+        if (dot) {
+          const pop = document.getElementById('ganttPopover');
+          const ev = window.__eventDots && window.__eventDots[Number(dot.dataset.eidx)];
+          if (!pop || !ev) return;
+          const rows = ev.feeders.map(f => `<li><span>${f.src}</span><span>${f.n} seat${f.n === 1 ? '' : 's'}</span></li>`).join('');
+          pop.innerHTML = `<div class="gp-head">${ev.label}</div>
+            <div class="gp-sub">${ev.date} &middot; ${ev.total} total seats</div>
+            <div class="gp-label">Feeds Into</div>
+            <ul class="gp-list">${rows}</ul>`;
+          pop.classList.add('show');
+          return;
+        }
         const bar = e.target.closest('.gantt-bar');
         const pop = document.getElementById('ganttPopover');
         if (!bar || !pop || !window.__popData) return;
@@ -825,7 +901,7 @@ function render() {
         pop.style.top = y + 'px';
       });
       ganttEl.addEventListener('mouseout', e => {
-        if (!e.target.closest('.gantt-bar')) return;
+        if (!e.target.closest('.gantt-bar') && !e.target.closest('.event-dot')) return;
         const pop = document.getElementById('ganttPopover');
         if (pop) pop.classList.remove('show');
       });
@@ -902,6 +978,7 @@ render();
   <div id="ganttPopover" role="tooltip"></div>
 </body>
 </html>
+
 
 
 
