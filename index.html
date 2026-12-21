@@ -15,8 +15,9 @@
     --border: #e5e7eb; --border-strong: #d1d5db;
     --text: #0f172a; --text-secondary: #334155; --muted: #64748b;
     --accent: #0f766e; --accent-soft: #ecfdf5; --accent-border: #a7f3d0;
+    --bright-green: #16a34a; --bright-green-soft: #dcfce7; --bright-green-border: #4ade80;
     --warn: #b45309; --warn-soft: #fffbeb; --warn-border: #fde68a;
-    --bad: #b91c1c; --bad-soft: #fef2f2; --bad-border: #fecaca;
+    --bright-red: #dc2626; --bright-red-soft: #fee2e2; --bright-red-border: #f87171;
     --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
     --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
   }
@@ -31,7 +32,7 @@
   .brand-logo { width: 28px; height: 28px; object-fit: contain; border-radius: 6px; }
   h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.025em; }
   .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .header-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   button {
     font: inherit; font-size: 12px; font-weight: 600; padding: 7px 12px;
     border-radius: 7px; border: 1px solid var(--border); background: var(--surface);
@@ -40,7 +41,14 @@
   button:hover { background: var(--surface-subtle); color: var(--text); }
   button.primary { background: var(--text); color: #fff; border-color: var(--text); }
   button.primary:hover { background: #1e293b; color: #fff; }
-  button.preset-btn { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+  button.shawn-mega-btn {
+    font-size: 16px; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase;
+    padding: 12px 24px; border-radius: 10px; border: 2px solid #0f766e;
+    background: #ccfbf1; color: #064e3b;
+    box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22);
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  button.shawn-mega-btn:hover { background: #99f6e4; transform: translateY(-1px) scale(1.03); }
 
   /* Hover Bubble Alert */
   .alert-anchor { position: relative; display: inline-flex; align-items: center; }
@@ -50,11 +58,11 @@
     border: 1px solid transparent; cursor: help; user-select: none;
     box-shadow: var(--shadow-sm);
   }
-  .status-pill.good { background: var(--accent-soft); color: #065f46; border-color: var(--accent-border); }
-  .status-pill.bad  { background: var(--bad-soft); color: #991b1b; border-color: var(--bad-border); }
+  .status-pill.good { background: var(--bright-green-soft); color: #15803d; border-color: var(--bright-green-border); }
+  .status-pill.bad  { background: var(--bright-red-soft); color: #b91c1c; border-color: var(--bright-red-border); }
   .status-dot { width: 7px; height: 7px; border-radius: 999px; background: currentColor; }
   .hover-bubble {
-    position: absolute; top: calc(100% + 8px); right: 0; width: 320px;
+    position: absolute; top: calc(100% + 8px); right: 0; width: 330px;
     background: var(--surface); border: 1px solid var(--border-strong);
     border-radius: 10px; padding: 12px 14px; font-size: 12px;
     box-shadow: var(--shadow-lg); opacity: 0; visibility: hidden;
@@ -65,10 +73,10 @@
   .alert-anchor:focus-within .hover-bubble {
     opacity: 1; visibility: visible; transform: translateY(0); pointer-events: auto;
   }
-  .bubble-title { font-weight: 700; margin-bottom: 6px; color: var(--text); }
+  .bubble-title { font-weight: 700; margin-bottom: 6px; }
   .bubble-list { list-style: none; display: flex; flex-direction: column; gap: 4px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-  .bubble-good { color: #065f46; }
-  .bubble-bad  { color: #991b1b; }
+  .bubble-good { color: #15803d; }
+  .bubble-bad  { color: #b91c1c; }
 
   .pills {
     display: inline-flex; gap: 4px; background: var(--surface); border: 1px solid var(--border);
@@ -83,29 +91,36 @@
   .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
   .kpi-value { font-size: 28px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
   .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .split-grid { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .split-grid { display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 16px; align-items: start; }
   .section-title { font-size: 13px; font-weight: 700; margin-bottom: 12px; }
   .control-group { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px; }
   .control-group:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
   .group-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
   .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; }
-  .row input[type="number"] { width: 76px; padding: 4px 7px; border: 1px solid var(--border); border-radius: 6px; font: inherit; text-align: right; font-variant-numeric: tabular-nums; }
+  .row input[type="number"] { width: 70px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; font: inherit; text-align: right; font-variant-numeric: tabular-nums; }
   .row input[type="range"] { width: 120px; accent-color: var(--accent); }
   .row input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; }
   .val-badge { font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 2px 6px; border-radius: 5px; min-width: 34px; text-align: center; }
+  .dual-head { display: grid; grid-template-columns: 1fr 70px 70px; gap: 6px; font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; text-align: right; }
+  .dual-head span:first-child { text-align: left; }
+  .dual-row { display: grid; grid-template-columns: 1fr 70px 70px; gap: 6px; align-items: center; margin-bottom: 8px; font-size: 12px; }
   table { width: 100%; border-collapse: collapse; font-size: 12px; }
   th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
   th { font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: 700; border-bottom: 1px solid var(--border-strong); }
   .num { text-align: right; font-variant-numeric: tabular-nums; }
-  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
   .badge.ok { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+  .badge.great { background: var(--bright-green-soft); color: #15803d; border-color: var(--bright-green-border); }
   .badge.warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-border); }
-  .badge.bad { background: var(--bad-soft); color: var(--bad); border-color: var(--bad-border); }
-  .progress-wrap { margin-bottom: 12px; }
+  .badge.bad { background: var(--bright-red-soft); color: #b91c1c; border-color: var(--bright-red-border); }
+  .progress-wrap { margin-bottom: 14px; }
   .progress-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
-  .progress-track { height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-  .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; }
-  .progress-fill.bad { background: var(--bad); }
+  .progress-track { height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.18s ease; }
+  .progress-fill.great { background: var(--bright-green); }
+  .progress-fill.bad   { background: var(--bright-red); }
+  .legend { display: flex; gap: 14px; font-size: 11px; color: var(--muted); margin-bottom: 12px; flex-wrap: wrap; }
+  .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 999px; margin-right: 4px; vertical-align: middle; }
 
   /* Collapsible Accordion */
   details.accordion {
@@ -132,23 +147,6 @@
   .gap-meta { color: var(--muted); font-size: 11px; }
 
   @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } .split-grid { grid-template-columns: 1fr; } .hover-bubble { right: auto; left: 0; } }
-  button.shawn-mega-btn {
-    font-size: 16px;
-    font-weight: 800;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-    padding: 12px 24px;
-    border-radius: 10px;
-    border: 2px solid #0f766e;
-    background: #ccfbf1;
-    color: #064e3b;
-    box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22);
-    transition: transform 0.12s ease, background 0.15s ease;
-  }
-  button.shawn-mega-btn:hover {
-    background: #99f6e4;
-    transform: translateY(-1px) scale(1.03);
-  }
 </style>
 </head>
 <body>
@@ -162,11 +160,11 @@
       </div>
     </div>
     <div class="header-actions">
-      <button class="shawn-mega-btn" id="shawnBtn" title="Shawn Merker's Dec 17 budgeted numbers">SHAWN'S BUDGET</button>
-      <button id="resetBtn" title="Baseline FFCDC MOU Targets">Baseline</button>
+      <button class="shawn-mega-btn" id="shawnBtn" title="Shawn Merker's Dec 17 budgeted numbers (0 minimums)">SHAWN'S BUDGET</button>
+      <button id="resetBtn" title="Baseline FFCDC MOU Targets &amp; Max Caps">Baseline</button>
       <button class="primary" id="exportBtn">Export CSV</button>
       <div class="alert-anchor" tabindex="0" aria-label="Grant fit status">
-        <span id="statusPill" class="status-pill good"><span class="status-dot"></span><span id="statusPillText">All Grants Fit</span></span>
+        <span id="statusPill" class="status-pill good"><span class="status-dot"></span><span id="statusPillText">All Under Cap</span></span>
         <div id="statusBubble" class="hover-bubble" role="tooltip"></div>
       </div>
     </div>
@@ -185,8 +183,8 @@
       <div class="kpi-sub">Unique seats to place</div>
     </div>
     <div class="card">
-      <div class="kpi-label">Cohort Capacity</div>
-      <div class="kpi-value" id="kpiCap">156</div>
+      <div class="kpi-label">Min / Max Capacity</div>
+      <div class="kpi-value" id="kpiCap">156 / 390</div>
       <div class="kpi-sub">Excl. On-Demand</div>
     </div>
     <div class="card">
@@ -204,15 +202,15 @@
   <section id="tab-assumptions" class="tab-panel active">
     <div class="split-grid">
       <div class="card">
-        <div class="section-title">2027 Program Caps</div>
-        <div class="control-group">
-          <div class="row"><label for="tFastPath">FastPath (10+10)</label><input type="number" id="tFastPath" value="20" min="0"></div>
-          <div class="row"><label for="tZebra">Zebra Leadership (10+10)</label><input type="number" id="tZebra" value="20" min="0"></div>
-          <div class="row"><label for="tPrem">Passport Premium</label><input type="number" id="tPrem" value="15" min="0"></div>
-          <div class="row"><label for="tComm">Passport Community</label><input type="number" id="tComm" value="60" min="0"></div>
-          <div class="row"><label for="tMyBoss">MYBOSS Target</label><input type="number" id="tMyBoss" value="41" min="0"></div>
-          <div class="row"><label for="tStd">Passport Standard (On-Demand)</label><input type="number" id="tStd" value="2000" min="0"></div>
-        </div>
+        <div class="section-title">2027 Minimums vs. Max Caps</div>
+        <div class="dual-head"><span>Program</span><span>Min</span><span>Max Cap</span></div>
+        <div class="dual-row"><label for="mFastPath">FastPath (2)</label><input type="number" id="mFastPath" value="20" min="0"><input type="number" id="cFastPath" value="40" min="0"></div>
+        <div class="dual-row"><label for="mZebra">Zebra Leadership (2)</label><input type="number" id="mZebra" value="20" min="0"><input type="number" id="cZebra" value="60" min="0"></div>
+        <div class="dual-row"><label for="mPrem">Passport Premium (4)</label><input type="number" id="mPrem" value="15" min="0"><input type="number" id="cPrem" value="20" min="0"></div>
+        <div class="dual-row"><label for="mComm">Passport Community (4)</label><input type="number" id="mComm" value="60" min="0"><input type="number" id="cComm" value="60" min="0"></div>
+        <div class="dual-row"><label for="mMyBoss">MYBOSS (4)</label><input type="number" id="mMyBoss" value="41" min="0"><input type="number" id="cMyBoss" value="210" min="0"></div>
+        <div class="row" style="margin-top:8px"><label for="tStd">Passport Standard (On-Demand)</label><input type="number" id="tStd" value="2000" min="0"></div>
+
         <div class="control-group">
           <div class="group-label">SIFP &amp; National Grant Splits</div>
           <div class="row"><label for="sifpFP">FastPath per SIFP</label><input type="number" id="sifpFP" value="6" min="0"></div>
@@ -225,7 +223,12 @@
       </div>
 
       <div class="card">
-        <div class="section-title">Grant Fit by Program</div>
+        <div class="section-title">Grant Fit vs. Max Cap</div>
+        <div class="legend">
+          <span><span class="legend-dot" style="background:var(--bright-green)"></span>Oversubscribed Min (Good)</span>
+          <span><span class="legend-dot" style="background:var(--accent)"></span>Under Min (Room Left)</span>
+          <span><span class="legend-dot" style="background:var(--bright-red)"></span>At / Over Max Cap</span>
+        </div>
         <div id="miniBars"></div>
       </div>
     </div>
@@ -233,14 +236,15 @@
 
   <section id="tab-overview" class="tab-panel">
     <div class="card">
-      <div class="section-title">Capacity vs. 2027 Grants &amp; RISE</div>
+      <div class="section-title">2027 Capacity vs. Grants &amp; RISE</div>
       <table>
         <thead>
           <tr>
             <th>Program</th>
             <th class="num">2027 Required</th>
-            <th class="num">Program Cap</th>
-            <th class="num">Open / Short</th>
+            <th class="num">Min Target</th>
+            <th class="num">Max Cap</th>
+            <th class="num">Cap Headroom</th>
             <th>Status</th>
           </tr>
         </thead>
@@ -259,7 +263,7 @@
 
   <section id="tab-events" class="tab-panel">
     <div class="card">
-      <div class="section-title">2027 Feeder Sources (101 Unique / 42 MYBOSS)</div>
+      <div class="section-title" id="eventsTitle">2027 Feeder Sources</div>
       <table>
         <thead><tr><th>Source</th><th class="num">Seats</th><th>Programs &amp; MYBOSS Dates</th></tr></thead>
         <tbody id="eventsBody"></tbody>
@@ -269,8 +273,16 @@
 </div>
 
 <script>
-const BASELINE = { tFastPath: 20, tZebra: 20, tPrem: 15, tComm: 60, tMyBoss: 41, tStd: 2000, sifpFP: 6, sifpPP: 2, q4Sifp2027: false, vet26Z: 11, kittyZ: 9, prideZ: 0 };
-const SHAWN    = { tFastPath: 20, tZebra: 20, tPrem: 12, tComm: 12, tMyBoss: 40, tStd: 1700, sifpFP: 6, sifpPP: 2, q4Sifp2027: false, vet26Z: 11, kittyZ: 9, prideZ: 0 };
+const BASELINE = {
+  mFastPath: 20, mZebra: 20, mPrem: 15, mComm: 60, mMyBoss: 41,
+  cFastPath: 40, cZebra: 60, cPrem: 20, cComm: 60, cMyBoss: 210,
+  tStd: 2000, sifpFP: 6, sifpPP: 2, q4Sifp2027: false, vet26Z: 11, kittyZ: 9, prideZ: 0
+};
+const SHAWN = {
+  mFastPath: 0, mZebra: 0, mPrem: 0, mComm: 0, mMyBoss: 0,
+  cFastPath: 20, cZebra: 20, cPrem: 12, cComm: 12, cMyBoss: 40,
+  tStd: 1700, sifpFP: 6, sifpPP: 2, q4Sifp2027: false, vet26Z: 11, kittyZ: 9, prideZ: 0
+};
 const ids = Object.keys(BASELINE);
 
 function apply(obj) {
@@ -314,79 +326,104 @@ function render() {
 
   const reqZ  = s.vet26Z + s.kittyZ + s.prideZ;
   const reqC  = vet26C + kittyC + prideC;
-  const mbGrants = 6; // 2 Kitty May 4 + 2 Pride Jun 29 + 2 Veterans Nov 9
-  const mbQ1 = ppQ1;
-  const mbQ2 = fpSpring + ppQ2 + 4;
-  const mbQ3 = ppQ3;
-  const mbQ4 = fpFall + ppQ4 + 2;
+  const mbGrants = 6;
   const reqMB = reqFP + reqPP + mbGrants;
 
-  // Unique 2027 Grant + RISE seats (MYBOSS overlaps FastPath & Premium)
   const totalUniqueReq = reqFP + reqZ + reqPP + reqC + mbGrants;
-  const totalCap = s.tFastPath + s.tZebra + s.tPrem + s.tComm + s.tMyBoss;
+  const totalMin = s.mFastPath + s.mZebra + s.mPrem + s.mComm + s.mMyBoss;
+  const totalCap = s.cFastPath + s.cZebra + s.cPrem + s.cComm + s.cMyBoss;
 
   document.getElementById('kpiReq').textContent = totalUniqueReq;
-  document.getElementById('kpiCap').textContent = totalCap;
+  document.getElementById('kpiCap').textContent = `${totalMin} / ${totalCap}`;
   document.getElementById('kpiStd').textContent = s.tStd.toLocaleString();
   document.getElementById('kpiMB').textContent = reqMB;
 
   const progs = [
-    { name: 'FastPath', req: reqFP, cap: s.tFastPath },
-    { name: 'Zebra Leadership', req: reqZ, cap: s.tZebra },
-    { name: 'Passport Premium', req: reqPP, cap: s.tPrem },
-    { name: 'Passport Community', req: reqC, cap: s.tComm },
-    { name: 'MYBOSS', req: reqMB, cap: s.tMyBoss }
+    { name: 'FastPath', req: reqFP, min: s.mFastPath, cap: s.cFastPath },
+    { name: 'Zebra Leadership', req: reqZ, min: s.mZebra, cap: s.cZebra },
+    { name: 'Passport Premium', req: reqPP, min: s.mPrem, cap: s.cPrem },
+    { name: 'Passport Community', req: reqC, min: s.mComm, cap: s.cComm },
+    { name: 'MYBOSS', req: reqMB, min: s.mMyBoss, cap: s.cMyBoss }
   ];
 
-  // Header Hover Bubble
-  const deficits = progs.filter(p => p.req > p.cap);
+  // Bright Red if AT or OVER actual max cap; Bright Green if oversubscribing min (>0) while below max cap
+  const hitCaps = progs.filter(p => p.req >= p.cap);
   const pill = document.getElementById('statusPill');
   const pillText = document.getElementById('statusPillText');
   const bubble = document.getElementById('statusBubble');
-  if (deficits.length === 0) {
+  if (hitCaps.length === 0) {
     pill.className = 'status-pill good';
-    pillText.textContent = 'All Grants Fit';
-    bubble.innerHTML = `<div class="bubble-title bubble-good">All 2027 Grant &amp; RISE Seats Fit</div><div>Program caps cover every FastPath, Zebra, Passport, and MYBOSS activation (${reqMB} MYBOSS total).</div>`;
+    pillText.textContent = 'All Under Max Cap';
+    bubble.innerHTML = `<div class="bubble-title bubble-good">All 2027 Seats Fit Under Max Caps</div><div>${totalUniqueReq} unique grant/RISE seats and ${reqMB} MYBOSS activations fit under your ${totalCap} max cap.</div>`;
   } else {
     pill.className = 'status-pill bad';
-    pillText.textContent = `Action Needed (${deficits.length})`;
-    const items = deficits.map(p => `<li><strong>${p.name}:</strong> ${p.req} needed vs ${p.cap} cap (${p.req - p.cap} short)</li>`).join('');
-    bubble.innerHTML = `<div class="bubble-title bubble-bad">Action Needed: ${deficits.length} Program(s) Cannot Fit 2027 Grants</div><ul class="bubble-list">${items}</ul>`;
+    pillText.textContent = `Cap Alert (${hitCaps.length})`;
+    const items = hitCaps.map(p => {
+      const diff = p.req - p.cap;
+      const note = diff === 0 ? 'at cap' : `${diff} over cap`;
+      return `<li><strong>${p.name}:</strong> ${p.req} / ${p.cap} (${note})</li>`;
+    }).join('');
+    bubble.innerHTML = `<div class="bubble-title bubble-bad">${hitCaps.length} Program(s) Hit or Exceed Max Cap</div><ul class="bubble-list">${items}</ul>`;
   }
 
-  // Mini Progress Bars
+  // Progress Bars
   document.getElementById('miniBars').innerHTML = progs.map(p => {
-    const over = p.req > p.cap;
+    const atOrOverCap = p.req >= p.cap;
+    const overMin = p.min > 0 && p.req >= p.min && !atOrOverCap;
+    const barCls = atOrOverCap ? 'bad' : (overMin ? 'great' : '');
+    const statusText = atOrOverCap
+      ? (p.req > p.cap ? '(OVER CAP)' : '(AT CAP)')
+      : (overMin ? '(ABOVE MIN)' : 'OK');
     const pct = p.cap > 0 ? Math.min(100, Math.round((p.req / p.cap) * 100)) : 100;
+    const minNote = p.min > 0 ? `min ${p.min} · ` : 'no min · ';
     return `<div class="progress-wrap">
-      <div class="progress-head"><span>${p.name}</span><span>${p.req} / ${p.cap} ${over ? '(OVER)' : 'OK'}</span></div>
-      <div class="progress-track"><div class="progress-fill ${over ? 'bad' : ''}" style="width:${pct}%"></div></div>
+      <div class="progress-head"><span>${p.name}</span><span>${p.req} / ${p.cap} (${minNote}${statusText})</span></div>
+      <div class="progress-track"><div class="progress-fill ${barCls}" style="width:${pct}%"></div></div>
     </div>`;
   }).join('');
 
-  // Specific Cohorts Below Minimum Target (in Overview accordion)
+  // Overview Table
+  document.getElementById('overviewBody').innerHTML = progs.map(p => {
+    const headroom = p.cap - p.req;
+    const atOrOverCap = headroom <= 0;
+    const overMin = p.min > 0 && p.req >= p.min && !atOrOverCap;
+    const bCls = atOrOverCap ? 'bad' : (overMin ? 'great' : 'ok');
+    const bTxt = atOrOverCap
+      ? (headroom < 0 ? `Over by ${-headroom}` : 'At Cap')
+      : (overMin ? 'Above Min' : 'Under Min');
+    return `<tr>
+      <td><strong>${p.name}</strong></td>
+      <td class="num">${p.req}</td>
+      <td class="num">${p.min}</td>
+      <td class="num">${p.cap}</td>
+      <td class="num">${headroom >= 0 ? '+' + headroom : headroom}</td>
+      <td><span class="badge ${bCls}">${bTxt}</span></td>
+    </tr>`;
+  }).join('') + `<tr><td><strong>Passport Standard (On-Demand)</strong></td><td class="num">0</td><td class="num">-</td><td class="num">${s.tStd.toLocaleString()}</td><td class="num">+${s.tStd.toLocaleString()}</td><td><span class="badge ok">Non-grant</span></td></tr>`;
+
+  // Specific Cohorts Below Minimum Target (MYBOSS excluded — matches feeder dates)
   const cohortList = [
-    { name: 'FastPath — Spring Cohort 1', start: 'Starts Apr 19, 2027', seats: fpSpring, target: s.tFastPath / 2 },
-    { name: 'FastPath — Fall Cohort 2', start: 'Starts Oct 25, 2027', seats: fpFall, target: s.tFastPath / 2 },
-    { name: 'Zebra — 2027 Cohort 1', start: 'Starts Jan 21, 2027', seats: s.vet26Z, target: s.tZebra / 2 },
-    { name: 'Zebra — 2027 Cohort 2', start: 'Starts May 20, 2027', seats: s.kittyZ + s.prideZ, target: s.tZebra / 2 },
-    { name: 'Passport Community — MC 5: Marketing', start: 'Starts Jan 12, 2027', seats: vet26C, target: s.tComm / 5 },
-    { name: 'Passport Community — MC 6: Operations', start: 'Starts Mar 16, 2027', seats: 0, target: s.tComm / 5 },
-    { name: 'Passport Community — MC 7: Finance', start: 'Starts May 18, 2027', seats: kittyC, target: s.tComm / 5 },
-    { name: 'Passport Community — MC 8: Sales', start: 'Starts Jul 20, 2027', seats: prideC, target: s.tComm / 5 },
-    { name: 'Passport Community — MC 9: Leadership', start: 'Starts Sep 21, 2027', seats: 0, target: s.tComm / 5 },
-    { name: 'Passport Premium — Q1 2027', start: 'Starts Jan 2027', seats: ppQ1, target: s.tPrem / 4 },
-    { name: 'Passport Premium — Q2 2027', start: 'Starts Apr 2027', seats: ppQ2, target: s.tPrem / 4 },
-    { name: 'Passport Premium — Q3 2027', start: 'Starts Jul 2027', seats: ppQ3, target: s.tPrem / 4 },
-    { name: 'Passport Premium — Q4 2027', start: 'Starts Oct 2027', seats: ppQ4, target: s.tPrem / 4 }
+    { name: 'FastPath — Spring Cohort 1', start: 'Starts Apr 19, 2027', seats: fpSpring, target: s.mFastPath / 2 },
+    { name: 'FastPath — Fall Cohort 2', start: 'Starts Oct 25, 2027', seats: fpFall, target: s.mFastPath / 2 },
+    { name: 'Zebra — 2027 Cohort 1', start: 'Starts Jan 21, 2027', seats: s.vet26Z, target: s.mZebra / 2 },
+    { name: 'Zebra — 2027 Cohort 2', start: 'Starts May 20, 2027', seats: s.kittyZ + s.prideZ, target: s.mZebra / 2 },
+    { name: 'Passport Community — MC 5: Marketing', start: 'Starts Jan 12, 2027', seats: vet26C, target: s.mComm / 5 },
+    { name: 'Passport Community — MC 6: Operations', start: 'Starts Mar 16, 2027', seats: 0, target: s.mComm / 5 },
+    { name: 'Passport Community — MC 7: Finance', start: 'Starts May 18, 2027', seats: kittyC, target: s.mComm / 5 },
+    { name: 'Passport Community — MC 8: Sales', start: 'Starts Jul 20, 2027', seats: prideC, target: s.mComm / 5 },
+    { name: 'Passport Community — MC 9: Leadership', start: 'Starts Sep 21, 2027', seats: 0, target: s.mComm / 5 },
+    { name: 'Passport Premium — Q1 2027', start: 'Starts Jan 2027', seats: ppQ1, target: s.mPrem / 4 },
+    { name: 'Passport Premium — Q2 2027', start: 'Starts Apr 2027', seats: ppQ2, target: s.mPrem / 4 },
+    { name: 'Passport Premium — Q3 2027', start: 'Starts Jul 2027', seats: ppQ3, target: s.mPrem / 4 },
+    { name: 'Passport Premium — Q4 2027', start: 'Starts Oct 2027', seats: ppQ4, target: s.mPrem / 4 }
   ];
-  const shortCohorts = cohortList.filter(c => c.seats < Math.ceil(c.target));
+  const shortCohorts = cohortList.filter(c => c.target > 0 && c.seats < Math.ceil(c.target));
   const gapsEl = document.getElementById('cohortGaps');
   const gapBadge = document.getElementById('cohortGapBadge');
   if (shortCohorts.length === 0) {
-    gapBadge.className = 'badge ok';
+    gapBadge.className = 'badge great';
     gapBadge.textContent = '0 short';
-    gapsEl.innerHTML = `<div class="gap-row"><span>All 2027 cohorts meet their minimum target.</span><span class="badge ok">Good</span></div>`;
+    gapsEl.innerHTML = `<div class="gap-row"><span>${totalMin === 0 ? 'No minimums set (Shawn\'s Budget mode).' : 'All 2027 cohorts meet their minimum target.'}</span><span class="badge great">Good</span></div>`;
   } else {
     gapBadge.className = 'badge warn';
     gapBadge.textContent = `${shortCohorts.length} short`;
@@ -400,17 +437,11 @@ function render() {
     }).join('');
   }
 
-  document.getElementById('overviewBody').innerHTML = progs.map(p => {
-    const diff = p.cap - p.req;
-    const over = diff < 0;
-    return `<tr>
-      <td><strong>${p.name}</strong></td>
-      <td class="num">${p.req}</td>
-      <td class="num">${p.cap}</td>
-      <td class="num">${diff >= 0 ? '+' + diff : diff}</td>
-      <td><span class="badge ${over ? 'bad' : 'ok'}">${over ? 'Short ' + (-diff) : 'Fits'}</span></td>
-    </tr>`;
-  }).join('') + `<tr><td><strong>Passport Standard (On-Demand)</strong></td><td class="num">0</td><td class="num">${s.tStd.toLocaleString()}</td><td class="num">+${s.tStd.toLocaleString()}</td><td><span class="badge ok">Non-grant</span></td></tr>`;
+  // Dynamic Events Header
+  const isShawn = (s.cFastPath === SHAWN.cFastPath && s.cZebra === SHAWN.cZebra && s.cPrem === SHAWN.cPrem && s.cComm === SHAWN.cComm && s.cMyBoss === SHAWN.cMyBoss && s.mFastPath === 0);
+  const isBase  = (s.cFastPath === BASELINE.cFastPath && s.cZebra === BASELINE.cZebra && s.cPrem === BASELINE.cPrem && s.cComm === BASELINE.cComm && s.cMyBoss === BASELINE.cMyBoss && s.mFastPath === BASELINE.mFastPath);
+  const modeTag = isShawn ? "Shawn's Budget" : (isBase ? "Baseline" : "Custom");
+  document.getElementById('eventsTitle').textContent = `2027 Feeder Sources (${totalUniqueReq} Unique / ${reqMB} MYBOSS) — ${modeTag}`;
 
   document.getElementById('eventsBody').innerHTML = [
     ['Veterans 2026 Press (Nov 10, 2026)', 23, `${s.vet26Z} Zebra, ${vet26C} Passport Community (2 MYBOSS activated Q4 2026)`],
@@ -435,7 +466,15 @@ document.getElementById('shawnBtn').addEventListener('click', () => apply(SHAWN)
 document.getElementById('resetBtn').addEventListener('click', () => apply(BASELINE));
 document.getElementById('exportBtn').addEventListener('click', () => {
   const s = read();
-  const rows = [['Program','Cap'], ['FastPath',s.tFastPath], ['Zebra',s.tZebra], ['Premium',s.tPrem], ['Community',s.tComm], ['MYBOSS',s.tMyBoss], ['PassportStandardOnDemand',s.tStd]];
+  const rows = [
+    ['Program','MinTarget','MaxCap'],
+    ['FastPath',s.mFastPath,s.cFastPath],
+    ['Zebra',s.mZebra,s.cZebra],
+    ['Premium',s.mPrem,s.cPrem],
+    ['Community',s.mComm,s.cComm],
+    ['MYBOSS',s.mMyBoss,s.cMyBoss],
+    ['PassportStandardOnDemand',0,s.tStd]
+  ];
   const blob = new Blob([rows.map(r=>r.join(',')).join('\n')], { type: 'text/csv' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '2027-capacity-plan.csv'; a.click();
 });
@@ -443,5 +482,3 @@ render();
 </script>
 </body>
 </html>
-
-
