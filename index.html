@@ -341,6 +341,15 @@
     display: inline-block; margin-right: 6px; color: #94a3b8;
     font-size: 12px; letter-spacing: -1px; user-select: none;
   }
+  .event-dot.sifp { background: #6366f1; box-shadow: 0 0 0 1px #c7d2fe; }
+  .gantt-swatch.dot-sifp { width: 8px; height: 8px; border-radius: 50%; background: #6366f1; }
+  .gs-box.has-pop { cursor: help; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+  .gs-box.has-pop:hover { border-color: var(--accent); box-shadow: 0 2px 10px rgba(15, 118, 110, 0.14); }
+  .gp-total {
+    display: flex; justify-content: space-between; margin-top: 7px; padding-top: 6px;
+    border-top: 1px solid #e2e8f0; font-size: 12px; font-weight: 700; color: #0f172a;
+    font-variant-numeric: tabular-nums;
+  }
 </style>
 </head>
 <body>
@@ -811,6 +820,55 @@ function render() {
   if (ganttEl) {
     const eventDots = [
       {
+        type: 'grant', label: 'Veterans 2026 Press', date: 'Nov 10, 2026 (Prior Yr)',
+        x: 1.5, total: 23,
+        feeders: [
+          { src: 'Zebra Cohort 1 (Jan 21)', n: s.vet26Z },
+          { src: 'Passport Community MC 5 (Jan 12)', n: vet26C },
+          { src: 'MYBOSS (Activated Q4 2026)', n: 2 }
+        ]
+      },
+      {
+        type: 'sifp', label: 'SIFP Q4 2026 Press', date: 'Q4 2026 (Actuals)',
+        x: 4.0, total: q426FP + q426PP,
+        feeders: [
+          { src: 'FastPath Spring C1 (Apr 19)', n: q426FP },
+          { src: 'Passport Premium Q1 (1 started 2026)', n: q426PP }
+        ]
+      },
+      {
+        type: 'sifp', label: 'SIFP Q1 2027 Press', date: 'Mar 2027 (Q1)',
+        x: pctMonth(3, 15), total: s.sifpFP + s.sifpPP,
+        feeders: [
+          { src: 'FastPath Spring C1 (Apr 19)', n: s.sifpFP },
+          { src: 'Passport Premium Q2 (1–2 wks post)', n: s.sifpPP }
+        ]
+      },
+      {
+        type: 'sifp', label: 'SIFP Q2 2027 Press', date: 'Jun 2027 (Q2)',
+        x: pctMonth(6, 15), total: s.sifpFP + s.sifpPP,
+        feeders: [
+          { src: 'FastPath Fall C2 (Oct 25)', n: s.sifpFP },
+          { src: 'Passport Premium Q3 (1–2 wks post)', n: s.sifpPP }
+        ]
+      },
+      {
+        type: 'sifp', label: 'SIFP Q3 2027 Press', date: 'Sep 2027 (Q3)',
+        x: pctMonth(9, 15), total: s.sifpFP + s.sifpPP,
+        feeders: [
+          { src: 'FastPath Fall C2 (Oct 25)', n: s.sifpFP },
+          { src: 'Passport Premium Q4 (1–2 wks post)', n: s.sifpPP }
+        ]
+      },
+      ...(s.q4Sifp2027 ? [{
+        type: 'sifp', label: 'SIFP Q4 2027 Press', date: 'Dec 2027 (Q4)',
+        x: pctMonth(12, 10), total: s.sifpFP + s.sifpPP,
+        feeders: [
+          { src: 'FastPath Fall C2 (Included)', n: s.sifpFP },
+          { src: 'Passport Premium Q4 (Included)', n: s.sifpPP }
+        ]
+      }] : []),
+      {
         type: 'grant', label: 'Kitty Fund 2027 Press', date: 'May 4, 2027',
         x: pctMonth(5, 4), total: 20,
         feeders: [
@@ -978,8 +1036,7 @@ function render() {
     const shortfallPctOfMin = totalMin > 0 ? Math.round((totalShortfall / totalMin) * 100) : 0;
     const minFillPct = totalMin > 0 ? Math.round((totalUniqueReq / totalMin) * 100) : 100;
     sumEl.innerHTML = `
-      <div class="gs-box">
-        <div class="gs-label">Grants &amp; RISE Already Coming</div>
+      <div class="gs-box has-pop" id="grantsSummaryBox"><div class="gs-label">Grants &amp; RISE Already Coming</div>
         <div class="gs-val">${totalUniqueReq} seats</div>
         <div class="gs-sub">Guaranteed 2027 Grant &amp; RISE seats we must place (triggers ${reqMB} MYBOSS activations)</div>
       </div>
@@ -993,6 +1050,44 @@ function render() {
         <div class="gs-val">${totalShortfall} seats <span style="font-size:13px;font-weight:600;color:var(--muted)">(${shortfallPctOfMin}%)</span></div>
         <div class="gs-sub">Extra recruits needed in ${shortCohorts.length} under-target cohort${shortCohorts.length === 1 ? '' : 's'} to hit every minimum</div>
       </div>`;
+  }
+
+  // Live breakdown data for "Grants & RISE Already Coming" hover popup
+  window.__grantsBreakdown = [
+    { src: 'Veterans 2026 Press (Nov 10)', n: s.vet26Z + vet26C },
+    { src: 'Kitty Fund 2027 Press (May 4)', n: s.kittyZ + kittyC + 2 },
+    { src: 'Pride Fund 2027 Press (Jun 29)', n: s.prideZ + prideC + 2 },
+    { src: 'Veterans 2027 Press (MYBOSS only)', n: 2 },
+    { src: 'SIFP Q4 2026 (Actuals in 2027)', n: q426FP + q426PP },
+    { src: `SIFP Q1–${s.q4Sifp2027 ? 'Q4' : 'Q3'} 2027`, n: (s.sifpFP + s.sifpPP) * (s.q4Sifp2027 ? 4 : 3) },
+    { src: 'RISE Events (4 events)', n: 4 }
+  ];
+  window.__grantsTotal = totalUniqueReq;
+  const gBox = document.getElementById('grantsSummaryBox');
+  if (gBox && !gBox.dataset.popBound) {
+    gBox.dataset.popBound = '1';
+    gBox.addEventListener('mouseenter', () => {
+      const pop = document.getElementById('ganttPopover');
+      if (!pop || !window.__grantsBreakdown) return;
+      const rows = window.__grantsBreakdown.map(f => `<li><span>${f.src}</span><span>${f.n}</span></li>`).join('');
+      pop.innerHTML = `<div class="gp-head">2027 Grant &amp; RISE Activations</div>
+        <div class="gp-sub">Expected unique seats entering 2027 cohorts</div>
+        <ul class="gp-list">${rows}</ul>
+        <div class="gp-total"><span>Total 2027 Activations</span><span>${window.__grantsTotal} seats</span></div>`;
+      pop.classList.add('show');
+    });
+    gBox.addEventListener('mousemove', e => {
+      const pop = document.getElementById('ganttPopover');
+      if (!pop || !pop.classList.contains('show')) return;
+      const x = Math.min(window.innerWidth - 306, e.clientX + 14);
+      const y = Math.max(12, Math.min(window.innerHeight - 240, e.clientY - 120));
+      pop.style.left = x + 'px';
+      pop.style.top = y + 'px';
+    });
+    gBox.addEventListener('mouseleave', () => {
+      const pop = document.getElementById('ganttPopover');
+      if (pop) pop.classList.remove('show');
+    });
   }
 
   // Dynamic Events Header
@@ -1041,6 +1136,7 @@ render();
   <div id="ganttPopover" role="tooltip"></div>
 </body>
 </html>
+
 
 
 
