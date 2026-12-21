@@ -278,7 +278,7 @@
       </table>
     </div>
 
-    <details class="accordion" id="cohortsAccordion">
+    <details class="accordion" id="cohortsAccordion" open>
       <summary>
         <span class="acc-left"><span class="acc-chevron"></span><span>Cohorts Below Minimum Target</span></span>
         <span id="cohortGapBadge" class="badge warn">0</span>
@@ -456,9 +456,10 @@ function render() {
     gapsEl.innerHTML = shortCohorts.map(c => {
       const tgt = Math.ceil(c.target);
       const short = tgt - c.seats;
+      const pctBelow = tgt > 0 ? Math.round((short / tgt) * 100) : 0;
       return `<div class="gap-row">
         <div><strong>${c.name}</strong><div class="gap-meta">${c.start} &middot; ${c.seats} of ${tgt} seats</div></div>
-        <span class="badge warn">-${short}</span>
+        <span class="badge warn">-${short} (${pctBelow}% below)</span>
       </div>`;
     }).join('');
   }
@@ -508,6 +509,7 @@ render();
 </script>
 </body>
 </html>
+
 
 
 
