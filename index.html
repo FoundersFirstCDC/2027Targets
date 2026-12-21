@@ -247,6 +247,53 @@
     font-size: 11px; font-weight: 700; color: var(--muted);
     padding-top: 8px; padding-bottom: 8px;
   }
+  /* 4-Tier Target Fill Colors (Red <50%, Yellow 50-79%, Green 80-99%, Gold 100%+) */
+  .badge.t-red    { background: #fee2e2; color: #b91c1c; border-color: #f87171; }
+  .badge.t-yellow { background: #fef3c7; color: #92400e; border-color: #fbbf24; }
+  .badge.t-green  { background: #dcfce7; color: #15803d; border-color: #4ade80; }
+  .badge.t-gold   {
+    background: linear-gradient(120deg, #f59e0b 0%, #fde68a 45%, #f59e0b 100%);
+    background-size: 200% 100%;
+    color: #78350f; border-color: #d97706;
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.55);
+    animation: goldShimmer 2.4s linear infinite;
+  }
+  .gantt-bar.t-red {
+    background: #dc2626; border: 1px solid #991b1b; color: #fff;
+    box-shadow: 0 0 8px rgba(220, 38, 38, 0.55);
+  }
+  .gantt-bar.t-yellow {
+    background: #eab308; border: 1px solid #ca8a04; color: #422006;
+  }
+  .gantt-bar.t-green {
+    background: #16a34a; border: 1px solid #15803d; color: #fff;
+  }
+  .gantt-bar.t-gold {
+    background: linear-gradient(110deg, #d97706 0%, #facc15 30%, #fef08a 50%, #facc15 70%, #d97706 100%);
+    background-size: 220% 100%;
+    border: 1px solid #b45309; color: #451a03;
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.75), 0 0 4px rgba(250, 204, 21, 0.9);
+    animation: goldShimmer 2.2s linear infinite, goldGlow 1.8s ease-in-out infinite;
+  }
+  @keyframes goldShimmer {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -20% 0; }
+  }
+  @keyframes goldGlow {
+    0%, 100% { box-shadow: 0 0 8px rgba(245, 158, 11, 0.55), 0 0 3px rgba(250, 204, 21, 0.75); }
+    50%      { box-shadow: 0 0 16px rgba(245, 158, 11, 0.95), 0 0 6px rgba(250, 204, 21, 1); }
+  }
+  .gantt-swatch.t-red    { background: #dc2626; }
+  .gantt-swatch.t-yellow { background: #eab308; }
+  .gantt-swatch.t-green  { background: #16a34a; }
+  .gantt-swatch.t-gold   {
+    background: linear-gradient(120deg, #d97706, #fef08a, #d97706);
+    box-shadow: 0 0 6px rgba(245, 158, 11, 0.85);
+  }
+  .gantt-inner {
+    margin-top: 16px; padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
 </style>
 </head>
 <body>
@@ -354,12 +401,12 @@
       </table>
     </div>
 
-    <details class="accordion" id="cohortsAccordion" open>
+    <details class="accordion" id="cohortsAccordion">
       <summary>
         <span class="acc-left"><span class="acc-chevron"></span><span>Cohorts Below Minimum Target</span></span>
         <span id="cohortGapBadge" class="badge warn">0</span>
       </summary>
-      <div class="acc-body" style="padding:0 16px 12px 16px;">
+      <div class="acc-body" style="padding:0 16px 14px 16px;">
         <table>
           <thead>
             <tr>
@@ -373,23 +420,25 @@
           </thead>
           <tbody id="cohortGaps"></tbody>
         </table>
+
+        <div class="gantt-inner">
+          <div class="section-title" style="margin-bottom:6px">2027 Target Schedule</div>
+          <div class="gantt-legend">
+            <span><span class="gantt-swatch t-red"></span>&lt; 50%</span>
+            <span><span class="gantt-swatch t-yellow"></span>50% – 79%</span>
+            <span><span class="gantt-swatch t-green"></span>80% – 99%</span>
+            <span><span class="gantt-swatch t-gold"></span>100%+ (Target Met)</span>
+          </div>
+          <div class="gantt-months">
+            <span>Program</span>
+            <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span>
+            <span>May</span><span>Jun</span><span>Jul</span><span>Aug</span>
+            <span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>
+          </div>
+          <div id="ganttChart"></div>
+        </div>
       </div>
     </details>
-
-    <div class="card gantt-card">
-      <div class="section-title" style="margin-bottom:6px">2027 Program Swimlane Schedule</div>
-      <div class="gantt-legend">
-        <span><span class="gantt-swatch ok"></span>Meets Min Target</span>
-        <span><span class="gantt-swatch problem"></span>Below Min Target (Problem Cohort)</span>
-      </div>
-      <div class="gantt-months">
-        <span>Program</span>
-        <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span>
-        <span>May</span><span>Jun</span><span>Jul</span><span>Aug</span>
-        <span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>
-      </div>
-      <div id="ganttChart"></div>
-    </div>
   </section>
 
   <section id="tab-events" class="tab-panel">
@@ -566,20 +615,30 @@ function render() {
     { name: 'Passport Premium — Q3 2027', start: 'Starts Jul 2027', seats: ppQ3, target: s.mPrem / 4 },
     { name: 'Passport Premium — Q4 2027', start: 'Starts Oct 2027', seats: ppQ4, target: s.mPrem / 4 }
   ];
+  const tierClass = (seats, tgt) => {
+    if (tgt <= 0) return 't-gold';
+    const pct = (seats / tgt) * 100;
+    if (pct >= 100) return 't-gold';
+    if (pct >= 80)  return 't-green';
+    if (pct >= 50)  return 't-yellow';
+    return 't-red';
+  };
+
   const shortCohorts = cohortList.filter(c => c.target > 0 && c.seats < Math.ceil(c.target));
   const gapsEl = document.getElementById('cohortGaps');
   const gapBadge = document.getElementById('cohortGapBadge');
   if (shortCohorts.length === 0) {
-    gapBadge.className = 'badge great';
+    gapBadge.className = 'badge t-gold';
     gapBadge.textContent = '0 short';
-    gapsEl.innerHTML = `<tr><td colspan="6" style="color:var(--muted);padding:12px;">${totalMin === 0 ? "No minimums set (Shawn's Budget mode)." : "All 2027 cohorts meet their minimum target."}</td></tr>`;
+    gapsEl.innerHTML = `<tr><td colspan="6" style="color:var(--muted);padding:12px;">${totalMin === 0 ? "No minimums set." : "All 2027 cohorts meet their minimum target."}</td></tr>`;
   } else {
     gapBadge.className = 'badge warn';
     gapBadge.textContent = `${shortCohorts.length} short`;
     gapsEl.innerHTML = shortCohorts.map(c => {
       const tgt = Math.ceil(c.target);
       const short = tgt - c.seats;
-      const pctBelow = tgt > 0 ? Math.round((short / tgt) * 100) : 0;
+      const fillPct = tgt > 0 ? Math.round((c.seats / tgt) * 100) : 100;
+      const tCls = tierClass(c.seats, tgt);
       const startClean = c.start.replace(/^Starts\s+/i, '');
       return `<tr>
         <td><strong>${c.name}</strong></td>
@@ -587,12 +646,12 @@ function render() {
         <td class="num">${c.seats}</td>
         <td class="num">${tgt}</td>
         <td class="num">-${short}</td>
-        <td><span class="badge warn">${pctBelow}% below</span></td>
+        <td><span class="badge ${tCls}">${fillPct}% filled</span></td>
       </tr>`;
     }).join('');
   }
 
-  // Swimlane Gantt Chart (Jan 1 = 0%, Dec 31 = 100%)
+  // 2027 Target Schedule (Swimlane Gantt Chart: Jan 1 = 0%, Dec 31 = 100%)
   const pctMonth = (m, d) => (((m - 1) + (d - 1) / 30) / 12) * 100;
   const lanes = [
     {
@@ -633,11 +692,12 @@ function render() {
   if (ganttEl) {
     ganttEl.innerHTML = lanes.map(lane => {
       const barsHtml = lane.bars.map(b => {
-        const isProblem = b.tgt > 0 && b.seats < b.tgt;
+        const tCls = tierClass(b.seats, b.tgt);
+        const pct = b.tgt > 0 ? Math.round((b.seats / b.tgt) * 100) : 100;
         const left = b.s.toFixed(2);
         const width = Math.max(4, b.e - b.s).toFixed(2);
-        const tip = `${lane.label} — ${b.name}: ${b.seats} of ${b.tgt} seats`;
-        return `<div class="gantt-bar ${isProblem ? 'problem' : 'ok'}" style="left:${left}%;width:${width}%" title="${tip}">${b.name} (${b.seats}/${b.tgt})</div>`;
+        const tip = `${lane.label} — ${b.name}: ${b.seats} of ${b.tgt} seats (${pct}%)`;
+        return `<div class="gantt-bar ${tCls}" style="left:${left}%;width:${width}%" title="${tip}">${b.name} (${b.seats}/${b.tgt})</div>`;
       }).join('');
       return `<div class="gantt-lane"><div class="gantt-lane-label">${lane.label}</div><div class="gantt-track">${barsHtml}</div></div>`;
     }).join('');
@@ -688,6 +748,7 @@ render();
 </script>
 </body>
 </html>
+
 
 
 
