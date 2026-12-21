@@ -350,6 +350,13 @@
     border-top: 1px solid #e2e8f0; font-size: 12px; font-weight: 700; color: #0f172a;
     font-variant-numeric: tabular-nums;
   }
+  @media print {
+    body { background: #fff; padding: 12px; }
+    .header-actions button, .pills, #ganttPopover { display: none !important; }
+    .tab-panel { display: block !important; margin-bottom: 18px; }
+    details.accordion { break-inside: avoid; }
+    .card { box-shadow: none; border-color: #cbd5e1; break-inside: avoid; }
+  }
 </style>
 </head>
 <body>
@@ -359,13 +366,14 @@
       <img src="./logo.png" alt="Logo" class="brand-logo">
       <div>
         <h1>2027 Feeder Allocation Plan</h1>
-        <div class="subtitle">Nov 2026 to Dec 2027 seat tracker</div>
+        <div class="subtitle">Nov 2026 to Dec 2027 seat tracker &middot; Draft updated Dec 21, 2026</div>
       </div>
     </div>
     <div class="header-actions">
       <div class="shawn-anchor"><button class="shawn-mega-btn" id="shawnBtn">SHAWN'S BUDGET</button><div class="shawn-logo-popup" aria-hidden="true"><img src="./logo.png" alt=""></div></div>
       <button id="resetBtn" title="Baseline FFCDC MOU Targets &amp; Max Caps">Baseline</button>
       <button class="primary" id="exportBtn">Export CSV</button>
+      <button id="printBtn">Print / PDF</button>
       <div class="alert-anchor" tabindex="0" aria-label="Grant fit status">
         <span id="statusPill" class="status-pill good"><span class="status-dot"></span><span id="statusPillText">All Under Cap</span></span>
         <div id="statusBubble" class="hover-bubble" role="tooltip"></div>
@@ -417,6 +425,8 @@
 
         <div class="control-group">
           <div class="group-label">SIFP &amp; National Grant Splits</div>
+          <div class="row"><label for="q426FP">Q4 2026 SIFP &rarr; FastPath</label><input type="number" id="q426FP" value="3" min="0"></div>
+          <div class="row"><label for="q426PP">Q4 2026 SIFP &rarr; Premium (2027)</label><input type="number" id="q426PP" value="4" min="0"></div>
           <div class="row"><label for="sifpFP">FastPath per SIFP</label><input type="number" id="sifpFP" value="4" min="0"></div>
           <div class="row"><label for="sifpPP">Premium per SIFP</label><input type="number" id="sifpPP" value="4" min="0"></div>
           <div class="row"><label for="q4Sifp2027">Q4 2027 SIFP to 2027</label><input type="checkbox" id="q4Sifp2027"></div>
@@ -484,6 +494,9 @@
             <span><span class="gantt-swatch t-yellow"></span>50% – 79%</span>
             <span><span class="gantt-swatch t-green"></span>80% – 99%</span>
             <span><span class="gantt-swatch t-met">&#10003;</span>100%+ (Target Met)</span>
+            <span><span class="gantt-swatch dot-grant"></span>Grant Press</span>
+            <span><span class="gantt-swatch dot-rise"></span>RISE Event</span>
+            <span><span class="gantt-swatch dot-sifp"></span>SIFP Press</span>
           </div>
           <div class="gantt-months">
             <span>Program</span>
@@ -513,12 +526,12 @@
 const BASELINE = {
   mFastPath: 20, mZebra: 20, mPrem: 15, mComm: 60, mMyBoss: 41,
   cFastPath: 40, cZebra: 60, cPrem: 20, cComm: 60, cMyBoss: 210,
-  tStd: 2000, sifpFP: 4, sifpPP: 4, q4Sifp2027: false, vet26Z: 11, kittyZ: 9, prideZ: 0
+  tStd: 2000, q426FP: 3, q426PP: 4, sifpFP: 4, sifpPP: 4, q4Sifp2027: false, vet26Z: 11, kittyZ: 9, prideZ: 0
 };
 const SHAWN = {
   mFastPath: 20, mZebra: 20, mPrem: 12, mComm: 12, mMyBoss: 40,
   cFastPath: 40, cZebra: 60, cPrem: 20, cComm: 60, cMyBoss: 210,
-  tStd: 1700, sifpFP: 4, sifpPP: 4, q4Sifp2027: false, vet26Z: 11, kittyZ: 9, prideZ: 0
+  tStd: 1700, q426FP: 3, q426PP: 4, sifpFP: 4, sifpPP: 4, q4Sifp2027: false, vet26Z: 11, kittyZ: 9, prideZ: 0
 };
 const ids = Object.keys(BASELINE);
 
@@ -551,8 +564,8 @@ function render() {
   const kittyC = Math.max(0, 18 - s.kittyZ);
   const prideC = Math.max(0, 18 - s.prideZ);
 
-  const q426FP = 3; // Q4 2026 SIFP actuals: 3 to FastPath
-  const q426PP = 4; // Q4 2026 SIFP actuals: 5 total, 1 started early in 2026 -> 4 in 2027
+  const q426FP = s.q426FP;
+  const q426PP = s.q426PP;
   const fpSpring = q426FP + s.sifpFP;
   const fpFall   = s.sifpFP * 2 + q4Fp;
   const reqFP    = fpSpring + fpFall;
@@ -1117,6 +1130,7 @@ document.querySelectorAll('.pill').forEach(btn => {
 ids.forEach(id => document.getElementById(id).addEventListener('input', render));
 document.getElementById('shawnBtn').addEventListener('click', () => apply(SHAWN));
 document.getElementById('resetBtn').addEventListener('click', () => apply(BASELINE));
+document.getElementById('printBtn').addEventListener('click', () => window.print());
 document.getElementById('exportBtn').addEventListener('click', () => {
   const s = read();
   const rows = [
@@ -1136,6 +1150,7 @@ render();
   <div id="ganttPopover" role="tooltip"></div>
 </body>
 </html>
+
 
 
 
