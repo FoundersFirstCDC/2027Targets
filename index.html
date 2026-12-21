@@ -247,20 +247,19 @@
     font-size: 11px; font-weight: 700; color: var(--muted);
     padding-top: 8px; padding-bottom: 8px;
   }
-  /* 4-Tier Target Fill Colors (Red <50%, Yellow 50-79%, Green 80-99%, Gold 100%+) */
+    /* 4-Tier Target Fill Colors (Red <50%, Yellow 50-79%, Green 80-99%, Grey+Check 100%+) */
   .badge.t-red    { background: #fee2e2; color: #b91c1c; border-color: #f87171; }
   .badge.t-yellow { background: #fef3c7; color: #92400e; border-color: #fbbf24; }
   .badge.t-green  { background: #dcfce7; color: #15803d; border-color: #4ade80; }
-  .badge.t-gold   {
-    background: linear-gradient(120deg, #f59e0b 0%, #fde68a 45%, #f59e0b 100%);
-    background-size: 200% 100%;
-    color: #78350f; border-color: #d97706;
-    box-shadow: 0 0 8px rgba(245, 158, 11, 0.55);
-    animation: goldShimmer 2.4s linear infinite;
+  .badge.t-met    {
+    background: #f1f5f9; color: #334155; border-color: #cbd5e1;
+    font-weight: 700;
   }
+  .badge.t-met .chk { color: #16a34a; font-weight: 900; margin-right: 3px; }
+  .gantt-bar { cursor: pointer; }
   .gantt-bar.t-red {
     background: #dc2626; border: 1px solid #991b1b; color: #fff;
-    box-shadow: 0 0 8px rgba(220, 38, 38, 0.55);
+    box-shadow: 0 0 8px rgba(220, 38, 38, 0.45);
   }
   .gantt-bar.t-yellow {
     background: #eab308; border: 1px solid #ca8a04; color: #422006;
@@ -268,32 +267,49 @@
   .gantt-bar.t-green {
     background: #16a34a; border: 1px solid #15803d; color: #fff;
   }
-  .gantt-bar.t-gold {
-    background: linear-gradient(110deg, #d97706 0%, #facc15 30%, #fef08a 50%, #facc15 70%, #d97706 100%);
-    background-size: 220% 100%;
-    border: 1px solid #b45309; color: #451a03;
-    box-shadow: 0 0 12px rgba(245, 158, 11, 0.75), 0 0 4px rgba(250, 204, 21, 0.9);
-    animation: goldShimmer 2.2s linear infinite, goldGlow 1.8s ease-in-out infinite;
+  .gantt-bar.t-met {
+    background: #e2e8f0; border: 1px solid #94a3b8; color: #1e293b;
   }
-  @keyframes goldShimmer {
-    0%   { background-position: 200% 0; }
-    100% { background-position: -20% 0; }
-  }
-  @keyframes goldGlow {
-    0%, 100% { box-shadow: 0 0 8px rgba(245, 158, 11, 0.55), 0 0 3px rgba(250, 204, 21, 0.75); }
-    50%      { box-shadow: 0 0 16px rgba(245, 158, 11, 0.95), 0 0 6px rgba(250, 204, 21, 1); }
-  }
+  .gantt-bar.t-met .chk { color: #16a34a; font-weight: 900; margin-right: 4px; font-size: 11px; }
   .gantt-swatch.t-red    { background: #dc2626; }
   .gantt-swatch.t-yellow { background: #eab308; }
   .gantt-swatch.t-green  { background: #16a34a; }
-  .gantt-swatch.t-gold   {
-    background: linear-gradient(120deg, #d97706, #fef08a, #d97706);
-    box-shadow: 0 0 6px rgba(245, 158, 11, 0.85);
+  .gantt-swatch.t-met    {
+    background: #e2e8f0; border: 1px solid #94a3b8;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 8px; color: #16a34a; font-weight: 900; line-height: 1;
   }
-  .gantt-inner {
-    margin-top: 16px; padding-top: 14px;
-    border-top: 1px solid var(--border);
+
+  /* Interactive floating popover for Gantt bars (zero native alt/title text) */
+  #ganttPopover {
+    position: fixed; z-index: 9999; pointer-events: none;
+    background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px;
+    padding: 11px 14px; width: 280px; font-size: 12px; color: #0f172a;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+    opacity: 0; visibility: hidden; transform: translateY(-4px);
+    transition: opacity 0.12s ease, transform 0.12s ease, visibility 0.12s;
   }
+  #ganttPopover.show { opacity: 1; visibility: visible; transform: translateY(0); }
+  .gp-head { font-weight: 700; font-size: 12px; margin-bottom: 2px; color: #0f172a; }
+  .gp-sub  { font-size: 11px; color: #64748b; margin-bottom: 7px; font-variant-numeric: tabular-nums; }
+  .gp-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; margin-bottom: 4px; }
+  .gp-list { list-style: none; display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: #334155; }
+  .gp-list li { display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
+  .gp-list li span:last-child { font-weight: 700; color: #0f172a; }
+
+  /* Summary strip directly below the 2027 Target Schedule */
+  .gantt-summary {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+    margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border-strong);
+  }
+  .gs-box {
+    background: var(--surface-subtle); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 12px;
+  }
+  .gs-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .gs-val   { font-size: 17px; font-weight: 700; color: var(--text); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .gs-sub   { font-size: 11px; color: var(--muted); }
+  .gantt-inner { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
 </style>
 </head>
 <body>
@@ -427,7 +443,7 @@
             <span><span class="gantt-swatch t-red"></span>&lt; 50%</span>
             <span><span class="gantt-swatch t-yellow"></span>50% – 79%</span>
             <span><span class="gantt-swatch t-green"></span>80% – 99%</span>
-            <span><span class="gantt-swatch t-gold"></span>100%+ (Target Met)</span>
+            <span><span class="gantt-swatch t-met">&#10003;</span>100%+ (Target Met)</span>
           </div>
           <div class="gantt-months">
             <span>Program</span>
@@ -436,6 +452,7 @@
             <span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>
           </div>
           <div id="ganttChart"></div>
+          <div id="ganttSummary" class="gantt-summary"></div>
         </div>
       </div>
     </details>
@@ -616,9 +633,9 @@ function render() {
     { name: 'Passport Premium — Q4 2027', start: 'Starts Oct 2027', seats: ppQ4, target: s.mPrem / 4 }
   ];
   const tierClass = (seats, tgt) => {
-    if (tgt <= 0) return 't-gold';
+    if (tgt <= 0) return 't-met';
     const pct = (seats / tgt) * 100;
-    if (pct >= 100) return 't-gold';
+    if (pct >= 100) return 't-met';
     if (pct >= 80)  return 't-green';
     if (pct >= 50)  return 't-yellow';
     return 't-red';
@@ -628,8 +645,8 @@ function render() {
   const gapsEl = document.getElementById('cohortGaps');
   const gapBadge = document.getElementById('cohortGapBadge');
   if (shortCohorts.length === 0) {
-    gapBadge.className = 'badge t-gold';
-    gapBadge.textContent = '0 short';
+    gapBadge.className = 'badge t-met';
+    gapBadge.innerHTML = '<span class="chk">&#10003;</span>0 short';
     gapsEl.innerHTML = `<tr><td colspan="6" style="color:var(--muted);padding:12px;">${totalMin === 0 ? "No minimums set." : "All 2027 cohorts meet their minimum target."}</td></tr>`;
   } else {
     gapBadge.className = 'badge warn';
@@ -639,6 +656,7 @@ function render() {
       const short = tgt - c.seats;
       const fillPct = tgt > 0 ? Math.round((c.seats / tgt) * 100) : 100;
       const tCls = tierClass(c.seats, tgt);
+      const chk = tCls === 't-met' ? '<span class="chk">&#10003;</span>' : '';
       const startClean = c.start.replace(/^Starts\s+/i, '');
       return `<tr>
         <td><strong>${c.name}</strong></td>
@@ -646,48 +664,116 @@ function render() {
         <td class="num">${c.seats}</td>
         <td class="num">${tgt}</td>
         <td class="num">-${short}</td>
-        <td><span class="badge ${tCls}">${fillPct}% filled</span></td>
+        <td><span class="badge ${tCls}">${chk}${fillPct}% filled</span></td>
       </tr>`;
     }).join('');
   }
 
-  // 2027 Target Schedule (Swimlane Gantt Chart: Jan 1 = 0%, Dec 31 = 100%)
+  // 2027 Target Schedule (Interactive hover cards, NO native title/alt text)
   const pctMonth = (m, d) => (((m - 1) + (d - 1) / 30) / 12) * 100;
   const lanes = [
     {
       label: 'FastPath',
       bars: [
-        { name: 'Spring C1', s: pctMonth(4,19), e: pctMonth(5,28), seats: fpSpring, tgt: Math.ceil(s.mFastPath / 2) },
-        { name: 'Fall C2',   s: pctMonth(10,25), e: pctMonth(12,10), seats: fpFall, tgt: Math.ceil(s.mFastPath / 2) }
+        {
+          name: 'Spring C1', dates: 'Apr 19 – May 28, 2027', s: pctMonth(4,19), e: pctMonth(5,28),
+          seats: fpSpring, tgt: Math.ceil(s.mFastPath / 2),
+          feeders: [
+            { src: 'SIFP Q4 2026', n: s.sifpFP },
+            { src: 'SIFP Q1 2027', n: s.sifpFP }
+          ]
+        },
+        {
+          name: 'Fall C2', dates: 'Oct 25 – Dec 10, 2027', s: pctMonth(10,25), e: pctMonth(12,10),
+          seats: fpFall, tgt: Math.ceil(s.mFastPath / 2),
+          feeders: [
+            { src: 'SIFP Q2 2027', n: s.sifpFP },
+            { src: 'SIFP Q3 2027', n: s.sifpFP },
+            ...(s.q4Sifp2027 ? [{ src: 'SIFP Q4 2027', n: s.sifpFP }] : [])
+          ]
+        }
       ]
     },
     {
       label: 'Zebra Leadership',
       bars: [
-        { name: 'Cohort 1', s: pctMonth(1,21), e: pctMonth(4,29), seats: s.vet26Z, tgt: Math.ceil(s.mZebra / 2) },
-        { name: 'Cohort 2', s: pctMonth(5,20), e: pctMonth(8,26), seats: s.kittyZ + s.prideZ, tgt: Math.ceil(s.mZebra / 2) }
+        {
+          name: 'Cohort 1', dates: 'Jan 21 – Apr 29, 2027', s: pctMonth(1,21), e: pctMonth(4,29),
+          seats: s.vet26Z, tgt: Math.ceil(s.mZebra / 2),
+          feeders: [{ src: 'Veterans 2026 Press (Nov 10)', n: s.vet26Z }]
+        },
+        {
+          name: 'Cohort 2', dates: 'May 20 – Aug 26, 2027', s: pctMonth(5,20), e: pctMonth(8,26),
+          seats: s.kittyZ + s.prideZ, tgt: Math.ceil(s.mZebra / 2),
+          feeders: [
+            { src: 'Kitty Fund 2027 Press (May 4)', n: s.kittyZ },
+            { src: 'Pride Fund 2027 Press (Jun 29)', n: s.prideZ }
+          ]
+        }
       ]
     },
     {
       label: 'Passport Community',
       bars: [
-        { name: 'MC 5', s: pctMonth(1,12), e: pctMonth(3,2), seats: vet26C, tgt: Math.ceil(s.mComm / 5) },
-        { name: 'MC 6', s: pctMonth(3,16), e: pctMonth(5,4), seats: 0, tgt: Math.ceil(s.mComm / 5) },
-        { name: 'MC 7', s: pctMonth(5,18), e: pctMonth(7,6), seats: kittyC, tgt: Math.ceil(s.mComm / 5) },
-        { name: 'MC 8', s: pctMonth(7,20), e: pctMonth(9,7), seats: prideC, tgt: Math.ceil(s.mComm / 5) },
-        { name: 'MC 9', s: pctMonth(9,21), e: pctMonth(11,9), seats: 0, tgt: Math.ceil(s.mComm / 5) }
+        {
+          name: 'MC 5', dates: 'Jan 12 – Mar 2, 2027', s: pctMonth(1,12), e: pctMonth(3,2),
+          seats: vet26C, tgt: Math.ceil(s.mComm / 5),
+          feeders: [{ src: 'Veterans 2026 Press (Nov 10)', n: vet26C }]
+        },
+        {
+          name: 'MC 6', dates: 'Mar 16 – May 4, 2027', s: pctMonth(3,16), e: pctMonth(5,4),
+          seats: 0, tgt: Math.ceil(s.mComm / 5),
+          feeders: [{ src: 'No grants feeding this cohort', n: 0 }]
+        },
+        {
+          name: 'MC 7', dates: 'May 18 – Jul 6, 2027', s: pctMonth(5,18), e: pctMonth(7,6),
+          seats: kittyC, tgt: Math.ceil(s.mComm / 5),
+          feeders: [{ src: 'Kitty Fund 2027 Press (May 4)', n: kittyC }]
+        },
+        {
+          name: 'MC 8', dates: 'Jul 20 – Sep 7, 2027', s: pctMonth(7,20), e: pctMonth(9,7),
+          seats: prideC, tgt: Math.ceil(s.mComm / 5),
+          feeders: [{ src: 'Pride Fund 2027 Press (Jun 29)', n: prideC }]
+        },
+        {
+          name: 'MC 9', dates: 'Sep 21 – Nov 9, 2027', s: pctMonth(9,21), e: pctMonth(11,9),
+          seats: 0, tgt: Math.ceil(s.mComm / 5),
+          feeders: [{ src: 'No grants feeding this cohort', n: 0 }]
+        }
       ]
     },
     {
       label: 'Passport Premium',
       bars: [
-        { name: 'Q1', s: pctMonth(1,1), e: pctMonth(3,30), seats: ppQ1, tgt: Math.ceil(s.mPrem / 4) },
-        { name: 'Q2', s: pctMonth(4,1), e: pctMonth(6,30), seats: ppQ2, tgt: Math.ceil(s.mPrem / 4) },
-        { name: 'Q3', s: pctMonth(7,1), e: pctMonth(9,30), seats: ppQ3, tgt: Math.ceil(s.mPrem / 4) },
-        { name: 'Q4', s: pctMonth(10,1), e: pctMonth(12,30), seats: ppQ4, tgt: Math.ceil(s.mPrem / 4) }
+        {
+          name: 'Q1', dates: 'Jan – Mar 2027', s: pctMonth(1,1), e: pctMonth(3,30),
+          seats: ppQ1, tgt: Math.ceil(s.mPrem / 4),
+          feeders: [{ src: 'SIFP Q4 2026', n: s.sifpPP }]
+        },
+        {
+          name: 'Q2', dates: 'Apr – Jun 2027', s: pctMonth(4,1), e: pctMonth(6,30),
+          seats: ppQ2, tgt: Math.ceil(s.mPrem / 4),
+          feeders: [{ src: 'SIFP Q1 2027', n: s.sifpPP }, { src: 'RISE Chicago', n: 1 }]
+        },
+        {
+          name: 'Q3', dates: 'Jul – Sep 2027', s: pctMonth(7,1), e: pctMonth(9,30),
+          seats: ppQ3, tgt: Math.ceil(s.mPrem / 4),
+          feeders: [{ src: 'SIFP Q2 2027', n: s.sifpPP }, { src: 'RISE Newark', n: 1 }]
+        },
+        {
+          name: 'Q4', dates: 'Oct – Dec 2027', s: pctMonth(10,1), e: pctMonth(12,30),
+          seats: ppQ4, tgt: Math.ceil(s.mPrem / 4),
+          feeders: [
+            { src: 'SIFP Q3 2027', n: s.sifpPP },
+            { src: 'RISE Virtual & San Diego', n: 2 },
+            ...(s.q4Sifp2027 ? [{ src: 'SIFP Q4 2027', n: s.sifpPP }] : [])
+          ]
+        }
       ]
     }
   ];
+
+  const popData = [];
   const ganttEl = document.getElementById('ganttChart');
   if (ganttEl) {
     ganttEl.innerHTML = lanes.map(lane => {
@@ -696,11 +782,57 @@ function render() {
         const pct = b.tgt > 0 ? Math.round((b.seats / b.tgt) * 100) : 100;
         const left = b.s.toFixed(2);
         const width = Math.max(4, b.e - b.s).toFixed(2);
-        const tip = `${lane.label} — ${b.name}: ${b.seats} of ${b.tgt} seats (${pct}%)`;
-        return `<div class="gantt-bar ${tCls}" style="left:${left}%;width:${width}%" title="${tip}">${b.name} (${b.seats}/${b.tgt})</div>`;
+        const chk = tCls === 't-met' ? '<span class="chk">&#10003;</span>' : '';
+        const idx = popData.length;
+        popData.push({ lane: lane.label, ...b, pct });
+        return `<div class="gantt-bar ${tCls}" data-gidx="${idx}" style="left:${left}%;width:${width}%">${chk}${b.name} (${b.seats}/${b.tgt})</div>`;
       }).join('');
       return `<div class="gantt-lane"><div class="gantt-lane-label">${lane.label}</div><div class="gantt-track">${barsHtml}</div></div>`;
     }).join('');
+
+    const pop = document.getElementById('ganttPopover');
+    ganttEl.querySelectorAll('.gantt-bar').forEach(bar => {
+      bar.addEventListener('mouseenter', e => {
+        const d = popData[Number(bar.dataset.gidx)];
+        const rows = d.feeders.map(f => `<li><span>${f.src}</span><span>${f.n} seat${f.n === 1 ? '' : 's'}</span></li>`).join('');
+        pop.innerHTML = `<div class="gp-head">${d.lane} — ${d.name}</div>
+          <div class="gp-sub">${d.dates} &middot; ${d.seats} / ${d.tgt} seats (${d.pct}%)</div>
+          <div class="gp-label">Grant &amp; RISE Feeders</div>
+          <ul class="gp-list">${rows}</ul>`;
+        pop.classList.add('show');
+      });
+      bar.addEventListener('mousemove', e => {
+        const x = Math.min(window.innerWidth - 296, e.clientX + 14);
+        const y = Math.min(window.innerHeight - 160, e.clientY + 14);
+        pop.style.left = x + 'px';
+        pop.style.top = y + 'px';
+      });
+      bar.addEventListener('mouseleave', () => pop.classList.remove('show'));
+    });
+  }
+
+  // Summary strip right below the 2027 Target Schedule
+  const sumEl = document.getElementById('ganttSummary');
+  if (sumEl) {
+    const totalShortfall = shortCohorts.reduce((acc, c) => acc + Math.max(0, Math.ceil(c.target) - c.seats), 0);
+    const shortfallPctOfMin = totalMin > 0 ? Math.round((totalShortfall / totalMin) * 100) : 0;
+    const minFillPct = totalMin > 0 ? Math.round((totalUniqueReq / totalMin) * 100) : 100;
+    sumEl.innerHTML = `
+      <div class="gs-box">
+        <div class="gs-label">Grants / RISE to Fill</div>
+        <div class="gs-val">${totalUniqueReq}</div>
+        <div class="gs-sub">Unique 2027 seats (${reqMB} MYBOSS)</div>
+      </div>
+      <div class="gs-box">
+        <div class="gs-label">Seats Needed for Min Targets</div>
+        <div class="gs-val">${totalShortfall} <span style="font-size:13px;font-weight:600;color:var(--muted)">(${shortfallPctOfMin}%)</span></div>
+        <div class="gs-sub">Gap across ${shortCohorts.length} under-target cohort${shortCohorts.length === 1 ? '' : 's'}</div>
+      </div>
+      <div class="gs-box">
+        <div class="gs-label">Min Target Coverage</div>
+        <div class="gs-val">${minFillPct}%</div>
+        <div class="gs-sub">${totalUniqueReq} of ${totalMin} min seats covered</div>
+      </div>`;
   }
 
   // Dynamic Events Header
@@ -746,8 +878,10 @@ document.getElementById('exportBtn').addEventListener('click', () => {
 });
 render();
 </script>
+  <div id="ganttPopover" role="tooltip"></div>
 </body>
 </html>
+
 
 
 
