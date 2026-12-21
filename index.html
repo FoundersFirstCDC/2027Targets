@@ -232,6 +232,21 @@
   }
   .gantt-swatch.ok { background: var(--accent); }
   .gantt-swatch.problem { background: var(--bright-red); box-shadow: 0 0 6px rgba(220, 38, 38, 0.8); }
+  .dual-total {
+    display: grid; grid-template-columns: 1fr 70px 70px; gap: 6px;
+    align-items: center; margin-top: 6px; padding-top: 6px;
+    border-top: 1px dashed var(--border-strong);
+    font-size: 11px; font-weight: 700; color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .dual-total span:not(:first-child) { text-align: right; padding-right: 6px; }
+  tfoot tr td {
+    border-top: 1px dashed var(--border-strong);
+    border-bottom: none;
+    background: var(--surface-subtle);
+    font-size: 11px; font-weight: 700; color: var(--muted);
+    padding-top: 8px; padding-bottom: 8px;
+  }
 </style>
 </head>
 <body>
@@ -294,6 +309,7 @@
         <div class="dual-row"><label for="mPrem">Passport Premium (4)</label><input type="number" id="mPrem" value="15" min="0"><input type="number" id="cPrem" value="20" min="0"></div>
         <div class="dual-row"><label for="mComm">Passport Community (4)</label><input type="number" id="mComm" value="60" min="0"><input type="number" id="cComm" value="60" min="0"></div>
         <div class="dual-row"><label for="mMyBoss">MYBOSS (4)</label><input type="number" id="mMyBoss" value="41" min="0"><input type="number" id="cMyBoss" value="210" min="0"></div>
+        <div class="dual-total"><span>Total (Sync)</span><span id="sumMinInput">156</span><span id="sumCapInput">390</span></div>
         <div class="row" style="margin-top:8px"><label for="tStd">Passport Standard (On-Demand)</label><input type="number" id="tStd" value="2000" min="0"></div>
 
         <div class="control-group">
@@ -334,6 +350,7 @@
           </tr>
         </thead>
         <tbody id="overviewBody"></tbody>
+        <tfoot id="overviewFoot"></tfoot>
       </table>
     </div>
 
@@ -393,8 +410,8 @@ const BASELINE = {
   tStd: 2000, sifpFP: 6, sifpPP: 2, q4Sifp2027: false, vet26Z: 11, kittyZ: 9, prideZ: 0
 };
 const SHAWN = {
-  mFastPath: 0, mZebra: 0, mPrem: 0, mComm: 0, mMyBoss: 0,
-  cFastPath: 20, cZebra: 20, cPrem: 12, cComm: 12, cMyBoss: 40,
+  mFastPath: 20, mZebra: 20, mPrem: 12, mComm: 12, mMyBoss: 40,
+  cFastPath: 40, cZebra: 60, cPrem: 20, cComm: 60, cMyBoss: 210,
   tStd: 1700, sifpFP: 6, sifpPP: 2, q4Sifp2027: false, vet26Z: 11, kittyZ: 9, prideZ: 0
 };
 const ids = Object.keys(BASELINE);
@@ -515,6 +532,24 @@ function render() {
     </tr>`;
   }).join('') + `<tr><td><strong>Passport Standard (On-Demand)</strong></td><td class="num">0</td><td class="num">-</td><td class="num">${s.tStd.toLocaleString()}</td><td class="num">+${s.tStd.toLocaleString()}</td><td><span class="badge ok">Non-grant</span></td></tr>`;
 
+  // Subtle Synchronous Column Totals
+  const sumMinEl = document.getElementById('sumMinInput');
+  const sumCapEl = document.getElementById('sumCapInput');
+  if (sumMinEl) sumMinEl.textContent = totalMin.toLocaleString();
+  if (sumCapEl) sumCapEl.textContent = totalCap.toLocaleString();
+  const footEl = document.getElementById('overviewFoot');
+  if (footEl) {
+    const totalHeadroom = totalCap - totalUniqueReq;
+    footEl.innerHTML = `<tr>
+      <td>Total (Synchronous, excl. On-Demand)</td>
+      <td class="num">${totalUniqueReq.toLocaleString()}</td>
+      <td class="num">${totalMin.toLocaleString()}</td>
+      <td class="num">${totalCap.toLocaleString()}</td>
+      <td class="num">${totalHeadroom >= 0 ? '+' + totalHeadroom.toLocaleString() : totalHeadroom.toLocaleString()}</td>
+      <td></td>
+    </tr>`;
+  }
+
   // Specific Cohorts Below Minimum Target (MYBOSS excluded — matches feeder dates)
   const cohortList = [
     { name: 'FastPath — Spring Cohort 1', start: 'Starts Apr 19, 2027', seats: fpSpring, target: s.mFastPath / 2 },
@@ -609,7 +644,7 @@ function render() {
   }
 
   // Dynamic Events Header
-  const isShawn = (s.cFastPath === SHAWN.cFastPath && s.cZebra === SHAWN.cZebra && s.cPrem === SHAWN.cPrem && s.cComm === SHAWN.cComm && s.cMyBoss === SHAWN.cMyBoss && s.mFastPath === 0);
+  const isShawn = (s.mFastPath === SHAWN.mFastPath && s.mZebra === SHAWN.mZebra && s.mPrem === SHAWN.mPrem && s.mComm === SHAWN.mComm && s.mMyBoss === SHAWN.mMyBoss && s.tStd === SHAWN.tStd);
   const isBase  = (s.cFastPath === BASELINE.cFastPath && s.cZebra === BASELINE.cZebra && s.cPrem === BASELINE.cPrem && s.cComm === BASELINE.cComm && s.cMyBoss === BASELINE.cMyBoss && s.mFastPath === BASELINE.mFastPath);
   const modeTag = isShawn ? "Shawn's Budget" : (isBase ? "Baseline" : "Custom");
   document.getElementById('eventsTitle').textContent = `2027 Feeder Sources (${totalUniqueReq} Unique / ${reqMB} MYBOSS) — ${modeTag}`;
@@ -653,6 +688,7 @@ render();
 </script>
 </body>
 </html>
+
 
 
 
