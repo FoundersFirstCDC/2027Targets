@@ -173,6 +173,65 @@
     50%  { transform: scaleX(-1); }
     100% { transform: scaleX(1); }
   }
+  /* Swimlane Gantt Chart */
+  .gantt-card { margin-top: 14px; }
+  .gantt-months {
+    display: grid; grid-template-columns: 165px repeat(12, 1fr);
+    font-size: 10px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.04em;
+    padding-bottom: 6px; border-bottom: 1px solid var(--border-strong);
+  }
+  .gantt-months span { text-align: center; }
+  .gantt-months span:first-child { text-align: left; }
+  .gantt-lane {
+    display: grid; grid-template-columns: 165px 1fr;
+    align-items: center; padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .gantt-lane:last-child { border-bottom: none; }
+  .gantt-lane-label { font-size: 12px; font-weight: 700; color: var(--text); padding-right: 10px; }
+  .gantt-track {
+    position: relative; height: 28px;
+    background: repeating-linear-gradient(
+      to right,
+      var(--surface-subtle) 0%,
+      var(--surface-subtle) 8.333%,
+      var(--surface) 8.333%,
+      var(--surface) 16.666%
+    );
+    border-radius: 6px; border: 1px solid var(--border);
+  }
+  .gantt-bar {
+    position: absolute; top: 3px; bottom: 3px;
+    border-radius: 5px; font-size: 10px; font-weight: 700;
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    padding: 0 5px; cursor: default;
+  }
+  .gantt-bar.ok {
+    background: var(--accent);
+    border: 1px solid #0f5c56;
+  }
+  .gantt-bar.problem {
+    background: var(--bright-red);
+    border: 1px solid #991b1b;
+    box-shadow: 0 0 10px rgba(220, 38, 38, 0.7), 0 0 3px rgba(220, 38, 38, 0.9);
+    animation: ganttGlow 1.8s ease-in-out infinite;
+  }
+  @keyframes ganttGlow {
+    0%, 100% { box-shadow: 0 0 6px rgba(220, 38, 38, 0.55), 0 0 2px rgba(220, 38, 38, 0.8); }
+    50%      { box-shadow: 0 0 15px rgba(220, 38, 38, 0.95), 0 0 5px rgba(220, 38, 38, 1); }
+  }
+  .gantt-legend {
+    display: flex; gap: 14px; font-size: 11px; color: var(--muted);
+    margin-bottom: 10px; flex-wrap: wrap;
+  }
+  .gantt-swatch {
+    display: inline-block; width: 10px; height: 10px; border-radius: 3px;
+    margin-right: 4px; vertical-align: middle;
+  }
+  .gantt-swatch.ok { background: var(--accent); }
+  .gantt-swatch.problem { background: var(--bright-red); box-shadow: 0 0 6px rgba(220, 38, 38, 0.8); }
 </style>
 </head>
 <body>
@@ -283,8 +342,37 @@
         <span class="acc-left"><span class="acc-chevron"></span><span>Cohorts Below Minimum Target</span></span>
         <span id="cohortGapBadge" class="badge warn">0</span>
       </summary>
-      <div class="acc-body" id="cohortGaps"></div>
+      <div class="acc-body" style="padding:0 16px 12px 16px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Cohort</th>
+              <th>Start Date</th>
+              <th class="num">Allocated</th>
+              <th class="num">Min Target</th>
+              <th class="num">Shortfall</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="cohortGaps"></tbody>
+        </table>
+      </div>
     </details>
+
+    <div class="card gantt-card">
+      <div class="section-title" style="margin-bottom:6px">2027 Program Swimlane Schedule</div>
+      <div class="gantt-legend">
+        <span><span class="gantt-swatch ok"></span>Meets Min Target</span>
+        <span><span class="gantt-swatch problem"></span>Below Min Target (Problem Cohort)</span>
+      </div>
+      <div class="gantt-months">
+        <span>Program</span>
+        <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span>
+        <span>May</span><span>Jun</span><span>Jul</span><span>Aug</span>
+        <span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>
+      </div>
+      <div id="ganttChart"></div>
+    </div>
   </section>
 
   <section id="tab-events" class="tab-panel">
@@ -449,7 +537,7 @@ function render() {
   if (shortCohorts.length === 0) {
     gapBadge.className = 'badge great';
     gapBadge.textContent = '0 short';
-    gapsEl.innerHTML = `<div class="gap-row"><span>${totalMin === 0 ? 'No minimums set (Shawn\'s Budget mode).' : 'All 2027 cohorts meet their minimum target.'}</span><span class="badge great">Good</span></div>`;
+    gapsEl.innerHTML = `<tr><td colspan="6" style="color:var(--muted);padding:12px;">${totalMin === 0 ? "No minimums set (Shawn's Budget mode)." : "All 2027 cohorts meet their minimum target."}</td></tr>`;
   } else {
     gapBadge.className = 'badge warn';
     gapBadge.textContent = `${shortCohorts.length} short`;
@@ -457,10 +545,66 @@ function render() {
       const tgt = Math.ceil(c.target);
       const short = tgt - c.seats;
       const pctBelow = tgt > 0 ? Math.round((short / tgt) * 100) : 0;
-      return `<div class="gap-row">
-        <div><strong>${c.name}</strong><div class="gap-meta">${c.start} &middot; ${c.seats} of ${tgt} seats</div></div>
-        <span class="badge warn">-${short} (${pctBelow}% below)</span>
-      </div>`;
+      const startClean = c.start.replace(/^Starts\s+/i, '');
+      return `<tr>
+        <td><strong>${c.name}</strong></td>
+        <td>${startClean}</td>
+        <td class="num">${c.seats}</td>
+        <td class="num">${tgt}</td>
+        <td class="num">-${short}</td>
+        <td><span class="badge warn">${pctBelow}% below</span></td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Swimlane Gantt Chart (Jan 1 = 0%, Dec 31 = 100%)
+  const pctMonth = (m, d) => (((m - 1) + (d - 1) / 30) / 12) * 100;
+  const lanes = [
+    {
+      label: 'FastPath',
+      bars: [
+        { name: 'Spring C1', s: pctMonth(4,19), e: pctMonth(5,28), seats: fpSpring, tgt: Math.ceil(s.mFastPath / 2) },
+        { name: 'Fall C2',   s: pctMonth(10,25), e: pctMonth(12,10), seats: fpFall, tgt: Math.ceil(s.mFastPath / 2) }
+      ]
+    },
+    {
+      label: 'Zebra Leadership',
+      bars: [
+        { name: 'Cohort 1', s: pctMonth(1,21), e: pctMonth(4,29), seats: s.vet26Z, tgt: Math.ceil(s.mZebra / 2) },
+        { name: 'Cohort 2', s: pctMonth(5,20), e: pctMonth(8,26), seats: s.kittyZ + s.prideZ, tgt: Math.ceil(s.mZebra / 2) }
+      ]
+    },
+    {
+      label: 'Passport Community',
+      bars: [
+        { name: 'MC 5', s: pctMonth(1,12), e: pctMonth(3,2), seats: vet26C, tgt: Math.ceil(s.mComm / 5) },
+        { name: 'MC 6', s: pctMonth(3,16), e: pctMonth(5,4), seats: 0, tgt: Math.ceil(s.mComm / 5) },
+        { name: 'MC 7', s: pctMonth(5,18), e: pctMonth(7,6), seats: kittyC, tgt: Math.ceil(s.mComm / 5) },
+        { name: 'MC 8', s: pctMonth(7,20), e: pctMonth(9,7), seats: prideC, tgt: Math.ceil(s.mComm / 5) },
+        { name: 'MC 9', s: pctMonth(9,21), e: pctMonth(11,9), seats: 0, tgt: Math.ceil(s.mComm / 5) }
+      ]
+    },
+    {
+      label: 'Passport Premium',
+      bars: [
+        { name: 'Q1', s: pctMonth(1,1), e: pctMonth(3,30), seats: ppQ1, tgt: Math.ceil(s.mPrem / 4) },
+        { name: 'Q2', s: pctMonth(4,1), e: pctMonth(6,30), seats: ppQ2, tgt: Math.ceil(s.mPrem / 4) },
+        { name: 'Q3', s: pctMonth(7,1), e: pctMonth(9,30), seats: ppQ3, tgt: Math.ceil(s.mPrem / 4) },
+        { name: 'Q4', s: pctMonth(10,1), e: pctMonth(12,30), seats: ppQ4, tgt: Math.ceil(s.mPrem / 4) }
+      ]
+    }
+  ];
+  const ganttEl = document.getElementById('ganttChart');
+  if (ganttEl) {
+    ganttEl.innerHTML = lanes.map(lane => {
+      const barsHtml = lane.bars.map(b => {
+        const isProblem = b.tgt > 0 && b.seats < b.tgt;
+        const left = b.s.toFixed(2);
+        const width = Math.max(4, b.e - b.s).toFixed(2);
+        const tip = `${lane.label} — ${b.name}: ${b.seats} of ${b.tgt} seats`;
+        return `<div class="gantt-bar ${isProblem ? 'problem' : 'ok'}" style="left:${left}%;width:${width}%" title="${tip}">${b.name} (${b.seats}/${b.tgt})</div>`;
+      }).join('');
+      return `<div class="gantt-lane"><div class="gantt-lane-label">${lane.label}</div><div class="gantt-track">${barsHtml}</div></div>`;
     }).join('');
   }
 
@@ -509,6 +653,7 @@ render();
 </script>
 </body>
 </html>
+
 
 
 
