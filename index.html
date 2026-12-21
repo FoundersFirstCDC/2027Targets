@@ -5,495 +5,208 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>2027 Feeder Allocation Plan</title>
 <meta name="theme-color" content="#0f172a">
-<meta name="description" content="Interactive 2027 Grant, SIFP, and RISE feeder allocation tracker.">
 <link rel="icon" type="image/png" href="./logo.png">
-<link rel="shortcut icon" type="image/png" href="./logo.png">
 <link rel="apple-touch-icon" href="./logo.png">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://foundersfirstcdc.github.io/2027Targets/">
 <meta property="og:title" content="2027 Feeder Allocation Plan">
-<meta property="og:description" content="Interactive 2027 Grant, SIFP, and RISE feeder allocation tracker.">
 <meta property="og:image" content="https://foundersfirstcdc.github.io/2027Targets/logo.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="2027 Feeder Allocation Plan">
-<meta name="twitter:description" content="Interactive 2027 Grant, SIFP, and RISE feeder allocation tracker.">
-<meta name="twitter:image" content="https://foundersfirstcdc.github.io/2027Targets/logo.png">
 <style>
   :root {
-    --bg: #f6f8fa;
-    --surface: #ffffff;
-    --surface-subtle: #f8fafc;
-    --border: #e5e7eb;
-    --border-strong: #d1d5db;
-    --text: #0f172a;
-    --text-secondary: #334155;
-    --muted: #64748b;
-    --accent: #0f766e;
-    --accent-soft: #ecfdf5;
-    --accent-border: #a7f3d0;
-    --warn: #b45309;
-    --warn-soft: #fffbeb;
-    --warn-border: #fde68a;
-    --bad: #b91c1c;
-    --bad-soft: #fef2f2;
-    --bad-border: #fecaca;
+    --bg: #f6f8fa; --surface: #ffffff; --surface-subtle: #f8fafc;
+    --border: #e5e7eb; --border-strong: #d1d5db;
+    --text: #0f172a; --text-secondary: #334155; --muted: #64748b;
+    --accent: #0f766e; --accent-soft: #ecfdf5; --accent-border: #a7f3d0;
+    --warn: #b45309; --warn-soft: #fffbeb; --warn-border: #fde68a;
+    --bad: #b91c1c; --bad-soft: #fef2f2; --bad-border: #fecaca;
     --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.45;
-    padding: 24px;
-    -webkit-font-smoothing: antialiased;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.45; padding: 24px;
   }
   .container { max-width: 1240px; margin: 0 auto; }
-  header {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 16px;
-  }
-  h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.025em; color: var(--text); }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .brand-wrap { display: flex; align-items: center; gap: 10px; }
+  .brand-logo { width: 28px; height: 28px; object-fit: contain; border-radius: 6px; }
+  h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.025em; }
   .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .header-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 6px; }
   button {
-    font: inherit;
-    font-size: 12px;
-    font-weight: 600;
-    padding: 7px 12px;
-    border-radius: 7px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text-secondary);
-    cursor: pointer;
-    box-shadow: var(--shadow-sm);
-    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    font: inherit; font-size: 12px; font-weight: 600; padding: 7px 12px;
+    border-radius: 7px; border: 1px solid var(--border); background: var(--surface);
+    color: var(--text-secondary); cursor: pointer; box-shadow: var(--shadow-sm);
   }
-  button:hover { background: var(--surface-subtle); border-color: var(--border-strong); color: var(--text); }
-  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button:hover { background: var(--surface-subtle); color: var(--text); }
   button.primary { background: var(--text); color: #fff; border-color: var(--text); }
-  button.primary:hover { background: #1e293b; border-color: #1e293b; color: #fff; }
+  button.primary:hover { background: #1e293b; color: #fff; }
+  button.preset-btn { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
   .alert-banner {
-    display: none;
-    background: var(--warn-soft);
-    border: 1px solid var(--warn-border);
-    border-left: 3px solid var(--warn);
-    color: #78350f;
-    border-radius: 8px;
-    padding: 12px 14px;
-    font-size: 12px;
-    margin-bottom: 16px;
-    box-shadow: var(--shadow-sm);
+    border-radius: 8px; padding: 12px 14px; font-size: 12px; margin-bottom: 16px;
+    box-shadow: var(--shadow-sm); border: 1px solid transparent; border-left: 3px solid transparent;
   }
-  .alert-banner.show { display: block; }
-  .alert-title { font-weight: 700; margin-bottom: 4px; color: #92400e; }
-  .alert-summary { margin-bottom: 6px; font-variant-numeric: tabular-nums; color: #78350f; }
-  .alert-list { list-style: none; display: flex; flex-wrap: wrap; gap: 5px 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .alert-banner.good { background: var(--accent-soft); border-color: var(--accent-border); border-left-color: var(--accent); color: #065f46; }
+  .alert-banner.bad { background: var(--bad-soft); border-color: var(--bad-border); border-left-color: var(--bad); color: #991b1b; }
+  .alert-title { font-weight: 700; margin-bottom: 4px; }
+  .alert-list { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; font-variant-numeric: tabular-nums; }
   .pills {
-    display: inline-flex;
-    gap: 4px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 4px;
-    border-radius: 999px;
-    margin-bottom: 16px;
-    box-shadow: var(--shadow-sm);
+    display: inline-flex; gap: 4px; background: var(--surface); border: 1px solid var(--border);
+    padding: 4px; border-radius: 999px; margin-bottom: 16px; box-shadow: var(--shadow-sm);
   }
-  .pill {
-    border: none;
-    box-shadow: none;
-    background: transparent;
-    padding: 6px 15px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
-  }
-  .pill:hover { background: var(--surface-subtle); color: var(--text); }
+  .pill { border: none; box-shadow: none; background: transparent; padding: 6px 15px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--muted); }
   .pill.active { background: var(--text); color: #fff; }
-  .pill.active:hover { background: #1e293b; color: #fff; }
-  .toast {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    background: var(--text);
-    color: #fff;
-    padding: 9px 14px;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 600;
-    opacity: 0;
-    pointer-events: none;
-    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
-    transition: opacity 0.2s ease;
-  }
-  .toast.show { opacity: 1; }
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
-  .kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    margin-bottom: 16px;
-  }
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 16px;
-    box-shadow: var(--shadow-sm);
-  }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; box-shadow: var(--shadow-sm); }
   .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
-  .kpi-value {
-    font-size: 28px;
-    font-weight: 700;
-    margin-top: 4px;
-    letter-spacing: -0.03em;
-    font-variant-numeric: tabular-nums;
-  }
+  .kpi-value { font-size: 28px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
   .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .split-grid {
-    display: grid;
-    grid-template-columns: 380px minmax(0, 1fr);
-    gap: 16px;
-    align-items: start;
-  }
-  .section-title { font-size: 13px; font-weight: 700; margin-bottom: 12px; letter-spacing: -0.01em; }
+  .split-grid { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .section-title { font-size: 13px; font-weight: 700; margin-bottom: 12px; }
   .control-group { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px; }
   .control-group:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
-  .group-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
-  .row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
-    font-size: 12px;
-  }
-  .row label { color: var(--text-secondary); font-weight: 500; }
-  .row input[type="number"] {
-    width: 72px;
-    padding: 4px 7px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    font: inherit;
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-    color: var(--text);
-  }
-  .row input[type="number"]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
-  .row input[type="range"] { width: 120px; accent-color: var(--accent); cursor: pointer; }
-  .row input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
-  .val-badge {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--accent);
-    background: var(--accent-soft);
-    border: 1px solid var(--accent-border);
-    padding: 2px 6px;
-    border-radius: 5px;
-    min-width: 34px;
-    text-align: center;
-    font-variant-numeric: tabular-nums;
-  }
-  .source-box {
-    margin-top: 18px;
-    padding-top: 14px;
-    border-top: 1px solid var(--border);
-    font-size: 12px;
-    color: var(--text-secondary);
-    font-variant-numeric: tabular-nums;
-  }
-  .source-line { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px dashed var(--border); }
-  .source-line:last-child { border-bottom: none; }
-  .source-label { font-weight: 600; color: var(--text); white-space: nowrap; }
-  .source-items { color: var(--muted); text-align: right; }
-  .source-total {
-    margin-top: 8px;
-    padding: 7px 10px;
-    background: var(--surface-subtle);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    font-weight: 600;
-    color: var(--text);
-    display: flex;
-    justify-content: space-between;
-  }
-  .table-wrap { overflow-x: auto; }
+  .group-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; }
+  .row input[type="number"] { width: 76px; padding: 4px 7px; border: 1px solid var(--border); border-radius: 6px; font: inherit; text-align: right; font-variant-numeric: tabular-nums; }
+  .row input[type="range"] { width: 120px; accent-color: var(--accent); }
+  .row input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; }
+  .val-badge { font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 2px 6px; border-radius: 5px; min-width: 34px; text-align: center; }
   table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  th, td {
-    text-align: left;
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--border);
-  }
-  th {
-    position: sticky;
-    top: 0;
-    background: var(--surface);
-    font-size: 11px;
-    text-transform: uppercase;
-    color: var(--muted);
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    border-bottom: 1px solid var(--border-strong);
-  }
-  tbody tr:hover td { background: var(--surface-subtle); }
-  tr.prog-row td { background: var(--surface-subtle); font-weight: 700; color: var(--text); }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  th { font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: 700; border-bottom: 1px solid var(--border-strong); }
   .num { text-align: right; font-variant-numeric: tabular-nums; }
-  .badge {
-    display: inline-block;
-    font-size: 11px;
-    font-weight: 600;
-    padding: 2px 8px;
-    border-radius: 999px;
-    border: 1px solid transparent;
-    white-space: nowrap;
-  }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; }
   .badge.ok { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
-  .badge.warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-border); }
   .badge.bad { background: var(--bad-soft); color: var(--bad); border-color: var(--bad-border); }
-  .progress-wrap { margin-bottom: 13px; }
-  .progress-head {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    font-weight: 600;
-    margin-bottom: 5px;
-    font-variant-numeric: tabular-nums;
-  }
+  .progress-wrap { margin-bottom: 12px; }
+  .progress-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
   .progress-track { height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-  .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.2s ease; }
-  .progress-fill.warn { background: var(--warn); }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; }
   .progress-fill.bad { background: var(--bad); }
-  .chart-legend { display: flex; gap: 16px; font-size: 11px; color: var(--muted); margin-bottom: 8px; }
-  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
-  footer {
-    margin-top: 20px;
-    padding-top: 12px;
-    border-top: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
-    color: var(--muted);
-  }
-  @media (max-width: 900px) {
-    body { padding: 14px; }
-    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-    .split-grid { grid-template-columns: 1fr; }
-    .source-line { flex-direction: column; gap: 2px; }
-    .source-items { text-align: left; }
-  }
-  @media print {
-    body { background: #fff; padding: 0; }
-    .header-actions, .pills, .toast { display: none !important; }
-    .tab-panel { display: block !important; margin-bottom: 18px; page-break-inside: avoid; }
-    .card { box-shadow: none; border-color: #cbd5e1; }
-  }
-  .brand-wrap { display: flex; align-items: center; gap: 10px; } .brand-logo { width: 28px; height: 28px; object-fit: contain; border-radius: 6px; }
+  @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } .split-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <div class="container">
   <header>
-    <div class="brand-wrap"><img src="./logo.png" alt="FoundersFirstCDC logo" class="brand-logo"><div><h1>2027 Feeder Allocation Plan</h1><div class="subtitle">Nov 2026 to Dec 2027 seat tracker</div></div></div>
+    <div class="brand-wrap">
+      <img src="./logo.png" alt="Logo" class="brand-logo">
+      <div>
+        <h1>2027 Feeder Allocation Plan</h1>
+        <div class="subtitle">Nov 2026 to Dec 2027 seat tracker</div>
+      </div>
+    </div>
     <div class="header-actions">
-      <button id="shareBtn">Share Link</button>
-      <button id="saveJsonBtn">Save JSON</button>
-      <button id="loadJsonBtn">Load JSON</button>
-      <input type="file" id="jsonFileInput" accept=".json" style="display:none">
-      <button id="resetBtn">Reset Defaults</button>
+      <button class="preset-btn" id="shawnBtn">Load Shawn's Caps</button>
+      <button id="resetBtn">Reset Baseline (156)</button>
       <button class="primary" id="exportBtn">Export CSV</button>
     </div>
   </header>
 
-  <div id="targetAlert" class="alert-banner" role="alert"></div>
+  <div id="statusAlert" class="alert-banner good" role="alert"></div>
 
-  <nav class="pills" aria-label="Sections">
+  <nav class="pills">
     <button class="pill active" data-tab="assumptions">Assumptions</button>
     <button class="pill" data-tab="overview">Overview</button>
-    <button class="pill" data-tab="cohorts">Cohorts</button>
     <button class="pill" data-tab="events">Events</button>
   </nav>
 
   <div class="kpi-grid">
     <div class="card">
-      <div class="kpi-label">Expected 2027 Seats</div>
-      <div class="kpi-value" id="kpiTotal">101</div>
-      <div class="kpi-sub">All active 2027 programs</div>
+      <div class="kpi-label">Grant + RISE (2027)</div>
+      <div class="kpi-value" id="kpiReq">101</div>
+      <div class="kpi-sub">Must be seated</div>
     </div>
     <div class="card">
-      <div class="kpi-label">Minimum Target</div>
-      <div class="kpi-value" id="kpiTarget">156</div>
-      <div class="kpi-sub">Combined annual goal</div>
+      <div class="kpi-label">Cohort Capacity</div>
+      <div class="kpi-value" id="kpiCap">156</div>
+      <div class="kpi-sub">Excl. Passport Standard</div>
     </div>
     <div class="card">
-      <div class="kpi-label">Target Attainment</div>
-      <div class="kpi-value" id="kpiPct">65%</div>
-      <div class="kpi-sub">Percent of minimum</div>
+      <div class="kpi-label">Passport Standard</div>
+      <div class="kpi-value" id="kpiStd">0</div>
+      <div class="kpi-sub">Non-grant capacity</div>
     </div>
     <div class="card">
-      <div class="kpi-label">Net Gap</div>
-      <div class="kpi-value" id="kpiGap">-55</div>
-      <div class="kpi-sub">Seats to goal</div>
+      <div class="kpi-label">Net Room</div>
+      <div class="kpi-value" id="kpiGap">+55</div>
+      <div class="kpi-sub">Open non-grant spots</div>
     </div>
   </div>
 
   <section id="tab-assumptions" class="tab-panel active">
     <div class="split-grid">
       <div class="card">
-        <div class="section-title">Plan Assumptions</div>
-
+        <div class="section-title">2027 Program Caps</div>
         <div class="control-group">
-          <div class="group-label">2027 Minimum Targets</div>
-          <div class="row"><label for="tFastPath">FastPath</label><input type="number" id="tFastPath" value="20" min="0"></div>
-          <div class="row"><label for="tZebra">Zebra Leadership</label><input type="number" id="tZebra" value="20" min="0"></div>
+          <div class="row"><label for="tFastPath">FastPath (10+10)</label><input type="number" id="tFastPath" value="20" min="0"></div>
+          <div class="row"><label for="tZebra">Zebra Leadership (10+10)</label><input type="number" id="tZebra" value="20" min="0"></div>
           <div class="row"><label for="tPrem">Passport Premium</label><input type="number" id="tPrem" value="15" min="0"></div>
           <div class="row"><label for="tComm">Passport Community</label><input type="number" id="tComm" value="60" min="0"></div>
           <div class="row"><label for="tMyBoss">MYBOSS</label><input type="number" id="tMyBoss" value="41" min="0"></div>
+          <div class="row"><label for="tStd">Passport Standard</label><input type="number" id="tStd" value="0" min="0"></div>
         </div>
-
         <div class="control-group">
-          <div class="group-label">National Grant Splits</div>
-          <div class="row"><label for="gMyBoss">MYBOSS per event</label><input type="number" id="gMyBoss" value="2" min="0" max="10"></div>
+          <div class="group-label">SIFP & National Grant Splits</div>
+          <div class="row"><label for="sifpFP">FastPath per SIFP</label><input type="number" id="sifpFP" value="6" min="0"></div>
+          <div class="row"><label for="sifpPP">Premium per SIFP</label><input type="number" id="sifpPP" value="2" min="0"></div>
+          <div class="row"><label for="q4Sifp2027">Q4 2027 SIFP to 2027</label><input type="checkbox" id="q4Sifp2027"></div>
           <div class="row"><label for="vet26Z">Veterans 2026 Zebra</label><input type="range" id="vet26Z" min="0" max="23" value="11"><span class="val-badge" id="vet26ZVal">11</span></div>
           <div class="row"><label for="kittyZ">Kitty 2027 Zebra</label><input type="range" id="kittyZ" min="0" max="18" value="9"><span class="val-badge" id="kittyZVal">9</span></div>
           <div class="row"><label for="prideZ">Pride 2027 Zebra</label><input type="range" id="prideZ" min="0" max="18" value="0"><span class="val-badge" id="prideZVal">0</span></div>
-          <div class="row"><label for="mc8Cap">MC 8 seat cap</label><input type="range" id="mc8Cap" min="6" max="20" value="18"><span class="val-badge" id="mc8CapVal">18</span></div>
-        </div>
-
-        <div class="control-group">
-          <div class="group-label">SIFP Per Cycle</div>
-          <div class="row"><label for="sifpFP">FastPath seats</label><input type="number" id="sifpFP" value="6" min="0" max="20"></div>
-          <div class="row"><label for="sifpPP">Passport Premium seats</label><input type="number" id="sifpPP" value="2" min="0" max="10"></div>
-          <div class="row"><label for="q4Sifp2027">Q4 2027 SIFP to 2027</label><input type="checkbox" id="q4Sifp2027"></div>
-        </div>
-
-        <div class="control-group">
-          <div class="group-label">RISE Events</div>
-          <div class="row"><label for="rChi">Chicago RISE</label><input type="checkbox" id="rChi" checked></div>
-          <div class="row"><label for="rNew">Newark RISE</label><input type="checkbox" id="rNew" checked></div>
-          <div class="row"><label for="rVir">Virtual RISE</label><input type="checkbox" id="rVir" checked></div>
-          <div class="row"><label for="rSD">San Diego RISE</label><input type="checkbox" id="rSD" checked></div>
-        </div>
-
-        <div class="control-group">
-          <div class="group-label">Extra Non-Grant Fill</div>
-          <div class="row"><label for="exPrem">Passport Premium</label><input type="number" id="exPrem" value="0" min="0"></div>
-          <div class="row"><label for="exMC6">MC 6 Operations</label><input type="number" id="exMC6" value="0" min="0"></div>
-          <div class="row"><label for="exMC9">MC 9 Leadership</label><input type="number" id="exMC9" value="0" min="0"></div>
-          <div class="row"><label for="exMyBoss">MYBOSS extras</label><input type="number" id="exMyBoss" value="0" min="0"></div>
         </div>
       </div>
 
       <div class="card">
-        <div class="section-title">Quarterly Seats vs Monthly Target</div>
-        <div class="chart-legend">
-          <span><span class="dot" style="background:#0f172a"></span>Quarterly Seats</span>
-          <span><span class="dot" style="background:#0f766e"></span>Monthly Target %</span>
-        </div>
-        <div id="chartWrap"></div>
-        <div style="margin-top:18px">
-          <div class="section-title">Program Status</div>
-          <div id="miniBars"></div>
-        </div>
-        <div class="source-box">
-          <div class="section-title" style="margin-bottom:8px">2027 Seat Sources</div>
-          <div id="sourceBreakdown"></div>
-        </div>
+        <div class="section-title">Grant Fit by Program</div>
+        <div id="miniBars"></div>
       </div>
     </div>
   </section>
 
   <section id="tab-overview" class="tab-panel">
-    <div class="card table-wrap">
-      <div class="section-title">2027 Program Summary</div>
+    <div class="card">
+      <div class="section-title">Capacity vs. 2027 Grants & RISE</div>
       <table>
         <thead>
           <tr>
             <th>Program</th>
-            <th class="num">2027 Seats</th>
-            <th class="num">Grant + RISE</th>
-            <th class="num">Min Target</th>
-            <th class="num">Variance</th>
-            <th class="num">Attainment</th>
+            <th class="num">2027 Grant + RISE</th>
+            <th class="num">Program Cap</th>
+            <th class="num">Open / Short</th>
             <th>Status</th>
           </tr>
         </thead>
         <tbody id="overviewBody"></tbody>
       </table>
-      <div class="source-box" style="margin-top:14px">
-        <div id="overviewSourceNote"></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="tab-cohorts" class="tab-panel">
-    <div class="card table-wrap">
-      <div class="section-title">Cohort Breakdown</div>
-      <table>
-        <thead>
-          <tr>
-            <th>Program / Cohort</th>
-            <th>Master Dates</th>
-            <th class="num">Seats</th>
-            <th>Source</th>
-            <th class="num">Target %</th>
-          </tr>
-        </thead>
-        <tbody id="cohortBody"></tbody>
-      </table>
     </div>
   </section>
 
   <section id="tab-events" class="tab-panel">
-    <div class="card table-wrap">
-      <div class="section-title">13 Feeder Events</div>
+    <div class="card">
+      <div class="section-title">2027 Feeder Sources (101 Baseline)</div>
       <table>
-        <thead>
-          <tr>
-            <th>Event</th>
-            <th>Date</th>
-            <th>Type</th>
-            <th class="num">Total</th>
-            <th>Allocation</th>
-          </tr>
-        </thead>
+        <thead><tr><th>Source</th><th class="num">Seats</th><th>Programs</th></tr></thead>
         <tbody id="eventsBody"></tbody>
       </table>
     </div>
   </section>
-
-  <footer>
-    <span>FoundersFirstCDC 2027 Targets</span>
-    <span id="footerSummary">97 Grants + 4 RISE = 101 seats in 2027 (excludes 26 in 2028)</span>
-  </footer>
 </div>
 
-<div id="toast" class="toast"></div>
-
 <script>
-const DEFAULTS = {
-  tFastPath: 20, tZebra: 20, tPrem: 15, tComm: 60, tMyBoss: 41,
-  gMyBoss: 2, vet26Z: 11, kittyZ: 9, prideZ: 0, mc8Cap: 18,
-  sifpFP: 6, sifpPP: 2, q4Sifp2027: false,
-  rChi: true, rNew: true, rVir: true, rSD: true,
-  exPrem: 0, exMC6: 0, exMC9: 0, exMyBoss: 0
-};
+const BASELINE = { tFastPath: 20, tZebra: 20, tPrem: 15, tComm: 60, tMyBoss: 41, tStd: 0, sifpFP: 6, sifpPP: 2, q4Sifp2027: false, vet26Z: 11, kittyZ: 9, prideZ: 0 };
+const SHAWN    = { tFastPath: 20, tZebra: 20, tPrem: 12, tComm: 12, tMyBoss: 40, tStd: 1700, sifpFP: 6, sifpPP: 2, q4Sifp2027: false, vet26Z: 11, kittyZ: 9, prideZ: 0 };
+const ids = Object.keys(BASELINE);
 
-const ids = Object.keys(DEFAULTS);
-
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2200);
+function apply(obj) {
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el.type === 'checkbox') el.checked = obj[id];
+    else el.value = obj[id];
+  });
+  render();
 }
-
-function readState() {
+function read() {
   const s = {};
   ids.forEach(id => {
     const el = document.getElementById(id);
@@ -501,361 +214,81 @@ function readState() {
   });
   return s;
 }
-
-function applyState(state) {
-  ids.forEach(id => {
-    if (state[id] === undefined) return;
-    const el = document.getElementById(id);
-    if (el.type === 'checkbox') el.checked = Boolean(state[id]);
-    else el.value = Number(state[id]);
-  });
-  render();
-}
-
-function loadFromHash() {
-  if (!window.location.hash || !window.location.hash.startsWith('#preset=')) return false;
-  try {
-    const encoded = window.location.hash.slice(8);
-    const decoded = JSON.parse(decodeURIComponent(atob(encoded)));
-    applyState(decoded);
-    showToast('Loaded shared scenario preset');
-    return true;
-  } catch (e) {
-    return false;
-  }
-}
-
-function compute(s) {
-  const vet26Rem = Math.max(0, 25 - s.gMyBoss);
-  const vet26Z = Math.min(s.vet26Z, vet26Rem);
-  const vet26C = Math.max(0, vet26Rem - vet26Z);
-
-  const kittyRem = Math.max(0, 20 - s.gMyBoss);
-  const kittyZ = Math.min(s.kittyZ, kittyRem);
-  const kittyC = Math.max(0, kittyRem - kittyZ);
-
-  const prideRem = Math.max(0, 20 - s.gMyBoss);
-  const prideZ = Math.min(s.prideZ, prideRem);
-  const prideC = Math.max(0, prideRem - prideZ);
-
-  const mc8 = Math.min(prideC, s.mc8Cap);
-  const mc9Overflow = Math.max(0, prideC - s.mc8Cap);
-  const mc9 = mc9Overflow + s.exMC9;
-
-  // Veterans 2027 Zebra + MC 10 enroll into 2028 cohorts
-  const vet27Rem = Math.max(0, 20 - s.gMyBoss);
-  const vet27Z = Math.floor(vet27Rem / 2);
-  const vet27C = vet27Rem - vet27Z;
-  const q4SifpSeats = s.sifpFP + s.sifpPP;
-  const deferredTo2028 = vet27Z + vet27C + (s.q4Sifp2027 ? 0 : q4SifpSeats);
-
-  // Q4 2027 SIFP optionally pulls into 2027 Fall Cohort 2 and Q4 Premium
-  const q4FpAdd = s.q4Sifp2027 ? s.sifpFP : 0;
-  const q4PpAdd = s.q4Sifp2027 ? s.sifpPP : 0;
-
-  const fpSpring = s.sifpFP * 2;
-  const fpFall = s.sifpFP * 2 + q4FpAdd;
-  const fpTotal = fpSpring + fpFall;
-
-  const zebraC1 = vet26Z;
-  const zebraC2 = kittyZ + prideZ;
-  const zebraTotal = zebraC1 + zebraC2;
-
-  const activeRise = [];
-  if (s.rChi) activeRise.push('Chicago');
-  if (s.rNew) activeRise.push('Newark');
-  if (s.rVir) activeRise.push('Virtual');
-  if (s.rSD) activeRise.push('San Diego');
-  const riseCount = activeRise.length;
-
-  const ppQ1 = s.sifpPP;
-  const ppQ2 = s.sifpPP + (s.rChi ? 1 : 0);
-  const ppQ3 = s.sifpPP + (s.rNew ? 1 : 0);
-  const ppQ4 = s.sifpPP + (s.rVir ? 1 : 0) + (s.rSD ? 1 : 0) + q4PpAdd;
-  const ppGrant = s.sifpPP * 4 + q4PpAdd;
-  const ppGrantRise = ppGrant + riseCount;
-  const ppTotal = ppGrantRise + s.exPrem;
-
-  const mc5 = vet26C;
-  const mc6 = s.exMC6;
-  const mc7 = kittyC;
-  const commGrant = mc5 + mc7 + mc8 + mc9Overflow;
-  const commTotal = mc5 + mc6 + mc7 + mc8 + mc9;
-
-  const mbQ1 = 0;
-  const mbQ2 = s.gMyBoss * 2;
-  const mbQ3 = 0;
-  const mbQ4 = s.gMyBoss;
-  const mbGrant = mbQ1 + mbQ2 + mbQ3 + mbQ4;
-  const mbTotal = mbGrant + s.exMyBoss;
-
-  const vet26_2027 = vet26Z + vet26C;
-  const kitty_2027 = kittyZ + kittyC + s.gMyBoss;
-  const pride_2027 = prideZ + prideC + s.gMyBoss;
-  const sifp_2027 = (s.sifpFP + s.sifpPP) * 4 + (s.q4Sifp2027 ? q4SifpSeats : 0);
-  const vet27_2027 = s.gMyBoss;
-
-  const totalGrants2027 = vet26_2027 + kitty_2027 + pride_2027 + sifp_2027 + vet27_2027;
-  const totalRise2027 = riseCount;
-  const totalGrantRise2027 = totalGrants2027 + totalRise2027;
-
-  const totalSeats = fpTotal + zebraTotal + ppTotal + commTotal + mbTotal;
-  const totalTarget = s.tFastPath + s.tZebra + s.tPrem + s.tComm + s.tMyBoss;
-
-  const quarters = [
-    mc5 + zebraC1 + ppQ1 + mbQ1,
-    fpSpring + zebraC2 + mc6 + mc7 + ppQ2 + mbQ2,
-    mc8 + ppQ3 + mbQ3,
-    fpFall + mc9 + ppQ4 + mbQ4 + s.exPrem + s.exMyBoss
-  ];
-
-  const mSeats = [
-    mc5 + zebraC1 + ppQ1,
-    0,
-    mc6,
-    fpSpring + ppQ2 + mbQ2 / 2,
-    zebraC2 + mc7 + mbQ2 / 2,
-    0,
-    mc8 + ppQ3,
-    0,
-    mc9,
-    fpFall + ppQ4,
-    mbQ4,
-    s.exPrem + s.exMyBoss
-  ];
-  let cum = 0;
-  const monthlyPct = mSeats.map(v => {
-    cum += v;
-    return totalTarget > 0 ? Math.round((cum / totalTarget) * 100) : 0;
-  });
-
-  return {
-    vet26Z, vet26C, kittyZ, kittyC, prideZ, prideC, mc8, mc9Overflow, mc9,
-    vet27Z, vet27C, q4SifpSeats, deferredTo2028, fpSpring, fpFall, fpTotal, zebraC1, zebraC2, zebraTotal,
-    ppQ1, ppQ2, ppQ3, ppQ4, ppTotal, ppGrant, ppGrantRise, mc5, mc6, mc7, commTotal, commGrant,
-    mbQ1, mbQ2, mbQ3, mbQ4, mbTotal, mbGrant, totalSeats, totalGrants2027, totalRise2027,
-    totalGrantRise2027, totalTarget, quarters, monthlyPct,
-    vet26_2027, kitty_2027, pride_2027, sifp_2027, vet27_2027, activeRise, q4FpAdd, q4PpAdd
-  };
-}
-
-function pct(val, target) {
-  return target > 0 ? Math.round((val / target) * 100) : 0;
-}
-
-function badgeClass(p) {
-  if (p >= 100) return 'ok';
-  if (p >= 65) return 'warn';
-  return 'bad';
-}
-
-function renderChart(quarters, monthlyPct) {
-  const W = 680, H = 250, padL = 42, padR = 42, padT = 20, padB = 34;
-  const innerW = W - padL - padR, innerH = H - padT - padB;
-  const maxQ = Math.max(40, ...quarters) * 1.15;
-  const maxP = Math.max(100, ...monthlyPct) * 1.05;
-
-  const qLabels = ['Q1', 'Q2', 'Q3', 'Q4'];
-  const mLabels = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-
-  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="250" role="img" aria-label="Quarterly seats vs monthly target percent">`;
-  [0, 0.25, 0.5, 0.75, 1].forEach(f => {
-    const y = padT + innerH * (1 - f);
-    svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#e5e7eb" stroke-width="1"/>`;
-    svg += `<text x="${padL-6}" y="${y+4}" text-anchor="end" font-size="10" fill="#64748b">${Math.round(maxQ*f)}</text>`;
-    svg += `<text x="${W-padR+6}" y="${y+4}" text-anchor="start" font-size="10" fill="#0f766e">${Math.round(maxP*f)}%</text>`;
-  });
-
-  const barW = 46;
-  quarters.forEach((q, i) => {
-    const cx = padL + (innerW / 4) * (i + 0.5);
-    const bh = (q / maxQ) * innerH;
-    const by = padT + innerH - bh;
-    svg += `<rect x="${cx - barW/2}" y="${by}" width="${barW}" height="${bh}" rx="4" fill="#0f172a" opacity="0.9"/>`;
-    svg += `<text x="${cx}" y="${by-5}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">${Math.round(q)}</text>`;
-    svg += `<text x="${cx}" y="${H-10}" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">${qLabels[i]}</text>`;
-  });
-
-  const pts = monthlyPct.map((p, i) => {
-    const x = padL + (innerW / 11) * i;
-    const y = padT + innerH - (p / maxP) * innerH;
-    return [x, y, p];
-  });
-  const pathD = pts.map((p, i) => (i === 0 ? `M${p[0]},${p[1]}` : `L${p[0]},${p[1]}`)).join(' ');
-  svg += `<path d="${pathD}" fill="none" stroke="#0f766e" stroke-width="2.5" stroke-linejoin="round"/>`;
-  pts.forEach((p, i) => {
-    svg += `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#0f766e"/>`;
-    if (i % 2 === 0 || i === 11) {
-      svg += `<text x="${p[0]}" y="${padT+innerH+12}" text-anchor="middle" font-size="9" fill="#64748b">${mLabels[i]}</text>`;
-    }
-  });
-  svg += `</svg>`;
-  document.getElementById('chartWrap').innerHTML = svg;
-}
-
 function render() {
-  const s = readState();
-  const c = compute(s);
+  const s = read();
+  document.getElementById('vet26ZVal').textContent = s.vet26Z;
+  document.getElementById('kittyZVal').textContent = s.kittyZ;
+  document.getElementById('prideZVal').textContent = s.prideZ;
 
-  document.getElementById('vet26ZVal').textContent = c.vet26Z;
-  document.getElementById('kittyZVal').textContent = c.kittyZ;
-  document.getElementById('prideZVal').textContent = c.prideZ;
-  document.getElementById('mc8CapVal').textContent = s.mc8Cap;
+  const q4Fp = s.q4Sifp2027 ? s.sifpFP : 0;
+  const q4Pp = s.q4Sifp2027 ? s.sifpPP : 0;
 
-  const totalPct = pct(c.totalSeats, c.totalTarget);
-  const gap = c.totalSeats - c.totalTarget;
-  document.getElementById('kpiTotal').textContent = c.totalSeats;
-  document.getElementById('kpiTarget').textContent = c.totalTarget;
-  document.getElementById('kpiPct').textContent = totalPct + '%';
+  const vet26C = Math.max(0, 23 - s.vet26Z);
+  const kittyC = Math.max(0, 18 - s.kittyZ);
+  const prideC = Math.max(0, 18 - s.prideZ);
+
+  const reqFP = s.sifpFP * 4 + q4Fp;
+  const reqZ  = s.vet26Z + s.kittyZ + s.prideZ;
+  const reqPP = s.sifpPP * 4 + 4 + q4Pp;
+  const reqC  = vet26C + kittyC + prideC;
+  const reqMB = 6;
+  const totalReq = reqFP + reqZ + reqPP + reqC + reqMB;
+  const totalCap = s.tFastPath + s.tZebra + s.tPrem + s.tComm + s.tMyBoss;
+  const gap = totalCap - totalReq;
+
+  document.getElementById('kpiReq').textContent = totalReq;
+  document.getElementById('kpiCap').textContent = totalCap;
+  document.getElementById('kpiStd').textContent = s.tStd.toLocaleString();
   document.getElementById('kpiGap').textContent = (gap >= 0 ? '+' : '') + gap;
 
-  const riseText = c.activeRise.length > 0 ? c.activeRise.join(', ') : 'None';
-  const sifpLabel = s.q4Sifp2027 ? 'SIFP Q4 2026 to Q4 2027' : 'SIFP Q4 2026 to Q3 2027';
-  const exclText = s.q4Sifp2027
-    ? 'Veterans 2027 Zebra + MC 10 (2028 cohorts)'
-    : `Veterans 2027 Zebra + MC 10 (${c.vet27Z + c.vet27C}) · Q4 2027 SIFP (${c.q4SifpSeats}) to 2028`;
-
-  const sourceHtml = `
-    <div class="source-line">
-      <span class="source-label">Grants (${c.totalGrants2027})</span>
-      <span class="source-items">Veterans 2026 (${c.vet26_2027}) · Kitty (${c.kitty_2027}) · Pride (${c.pride_2027}) · ${sifpLabel} (${c.sifp_2027}) · Veterans 2027 MYBOSS (${c.vet27_2027})</span>
-    </div>
-    <div class="source-line">
-      <span class="source-label">RISE (${c.totalRise2027})</span>
-      <span class="source-items">${riseText}</span>
-    </div>
-    <div class="source-line">
-      <span class="source-label">Excluded (${c.deferredTo2028})</span>
-      <span class="source-items">${exclText}</span>
-    </div>
-    <div class="source-total">
-      <span>Total required in 2027</span>
-      <span>${c.totalGrants2027} + ${c.totalRise2027} = ${c.totalGrantRise2027} seats</span>
-    </div>
-  `;
-  document.getElementById('sourceBreakdown').innerHTML = sourceHtml;
-  document.getElementById('overviewSourceNote').innerHTML = sourceHtml;
-  document.getElementById('footerSummary').textContent =
-    `${c.totalGrants2027} Grants + ${c.totalRise2027} RISE = ${c.totalGrantRise2027} seats in 2027 (excludes ${c.deferredTo2028} in 2028)`;
-
   const progs = [
-    { name: 'FastPath', val: c.fpTotal, grantRise: c.fpTotal, target: s.tFastPath },
-    { name: 'Zebra Leadership', val: c.zebraTotal, grantRise: c.zebraTotal, target: s.tZebra },
-    { name: 'Passport Premium', val: c.ppTotal, grantRise: c.ppGrantRise, target: s.tPrem },
-    { name: 'Passport Community', val: c.commTotal, grantRise: c.commGrant, target: s.tComm },
-    { name: 'MYBOSS', val: c.mbTotal, grantRise: c.mbGrant, target: s.tMyBoss }
+    { name: 'FastPath', req: reqFP, cap: s.tFastPath },
+    { name: 'Zebra Leadership', req: reqZ, cap: s.tZebra },
+    { name: 'Passport Premium', req: reqPP, cap: s.tPrem },
+    { name: 'Passport Community', req: reqC, cap: s.tComm },
+    { name: 'MYBOSS', req: reqMB, cap: s.tMyBoss }
   ];
 
-  const overAllocated = progs.filter(p => p.grantRise > 0 && p.target < p.grantRise);
-  const totalUnder = c.totalGrantRise2027 > 0 && c.totalTarget < c.totalGrantRise2027;
-  const alertEl = document.getElementById('targetAlert');
-
-  if (overAllocated.length > 0 || totalUnder) {
-    const items = [];
-    if (totalUnder) {
-      const diff = c.totalGrantRise2027 - c.totalTarget;
-      const underPct = Math.round((diff / c.totalGrantRise2027) * 100);
-      items.push(`<li><strong>Total 2027:</strong> target ${c.totalTarget} is ${diff} seats (${underPct}%) under ${c.totalGrantRise2027} required</li>`);
-    }
-    overAllocated.forEach(p => {
-      const diff = p.grantRise - p.target;
-      const underPct = Math.round((diff / p.grantRise) * 100);
-      items.push(`<li><strong>${p.name}:</strong> target ${p.target} is ${diff} seats (${underPct}%) under ${p.grantRise} required</li>`);
-    });
-    const summaryLine = `${c.totalGrants2027} grants + ${c.totalRise2027} RISE = <strong>${c.totalGrantRise2027} seats in 2027</strong>. Excludes ${c.deferredTo2028} seats starting in 2028.`;
-    alertEl.innerHTML = `<div class="alert-title">Target Below 2027 Seats</div><div class="alert-summary">${summaryLine}</div><ul class="alert-list">${items.join('')}</ul>`;
-    alertEl.classList.add('show');
+  const deficits = progs.filter(p => p.req > p.cap);
+  const alertEl = document.getElementById('statusAlert');
+  if (deficits.length === 0) {
+    alertEl.className = 'alert-banner good';
+    alertEl.innerHTML = `<div class="alert-title">All 2027 Grant & RISE Seats Fit (${totalReq} seats)</div><div>Program caps (${totalCap}) cover every grant recipient with ${gap} open spots remaining.</div>`;
   } else {
-    alertEl.classList.remove('show');
-    alertEl.innerHTML = '';
+    alertEl.className = 'alert-banner bad';
+    const items = deficits.map(p => `<li><strong>${p.name}:</strong> ${p.req} needed vs ${p.cap} cap (${p.req - p.cap} short)</li>`).join('');
+    alertEl.innerHTML = `<div class="alert-title">Action Needed: ${deficits.length} Program(s) Cannot Fit 2027 Grants</div><ul class="alert-list">${items}</ul>`;
   }
 
-  renderChart(c.quarters, c.monthlyPct);
-
   document.getElementById('miniBars').innerHTML = progs.map(p => {
-    const pp = pct(p.val, p.target);
-    const cls = badgeClass(pp);
+    const over = p.req > p.cap;
+    const pct = p.cap > 0 ? Math.min(100, Math.round((p.req / p.cap) * 100)) : 100;
     return `<div class="progress-wrap">
-      <div class="progress-head"><span>${p.name}</span><span>${p.val} / ${p.target} (${pp}%)</span></div>
-      <div class="progress-track"><div class="progress-fill ${cls === 'ok' ? '' : cls}" style="width:${Math.min(100, pp)}%"></div></div>
+      <div class="progress-head"><span>${p.name}</span><span>${p.req} / ${p.cap} ${over ? '(OVER)' : 'OK'}</span></div>
+      <div class="progress-track"><div class="progress-fill ${over ? 'bad' : ''}" style="width:${pct}%"></div></div>
     </div>`;
   }).join('');
 
   document.getElementById('overviewBody').innerHTML = progs.map(p => {
-    const pp = pct(p.val, p.target);
-    const v = p.val - p.target;
-    const isUnder = p.grantRise > 0 && p.target < p.grantRise;
-    const underPct = isUnder ? Math.round(((p.grantRise - p.target) / p.grantRise) * 100) : 0;
-    const cls = isUnder ? 'warn' : badgeClass(pp);
-    const label = isUnder ? `${underPct}% under seats` : (pp >= 100 ? 'On target' : pp >= 65 ? 'Close' : 'Gap');
+    const diff = p.cap - p.req;
+    const over = diff < 0;
     return `<tr>
       <td><strong>${p.name}</strong></td>
-      <td class="num">${p.val}</td>
-      <td class="num">${p.grantRise}</td>
-      <td class="num">${p.target}</td>
-      <td class="num">${v >= 0 ? '+' + v : v}</td>
-      <td class="num">${pp}%</td>
-      <td><span class="badge ${cls}">${label}</span></td>
+      <td class="num">${p.req}</td>
+      <td class="num">${p.cap}</td>
+      <td class="num">${diff >= 0 ? '+' + diff : diff}</td>
+      <td><span class="badge ${over ? 'bad' : 'ok'}">${over ? 'Short ' + (-diff) : 'Fits'}</span></td>
     </tr>`;
-  }).join('');
+  }).join('') + `<tr><td><strong>Passport Standard</strong></td><td class="num">0</td><td class="num">${s.tStd.toLocaleString()}</td><td class="num">+${s.tStd.toLocaleString()}</td><td><span class="badge ok">Non-grant</span></td></tr>`;
 
-  const fpFallSrc = s.q4Sifp2027 ? 'Q2, Q3, Q4 2027 SIFP' : 'Q2 2027 + Q3 2027 SIFP';
-  const ppQ4Src = s.q4Sifp2027 ? 'Q3 + Q4 SIFP + Virtual + SD' : 'Q3 SIFP + Virtual + SD';
-
-  const cohortRows = [
-    ['FastPath', '', c.fpTotal, 'SIFP cycles', pct(c.fpTotal, s.tFastPath), true],
-    ['Spring Cohort 1', '2027-04-19 to 2027-05-28', c.fpSpring, 'Q4 2026 + Q1 2027 SIFP', pct(c.fpSpring, s.tFastPath), false],
-    ['Fall Cohort 2', '2027-10-25 to 2027-12-10', c.fpFall, fpFallSrc, pct(c.fpFall, s.tFastPath), false],
-    ['Zebra Leadership', '', c.zebraTotal, 'National grants', pct(c.zebraTotal, s.tZebra), true],
-    ['2027 Cohort 1', '2027-01-21 to 2027-04-29', c.zebraC1, 'Veterans 2026', pct(c.zebraC1, s.tZebra), false],
-    ['2027 Cohort 2', '2027-05-20 to 2027-08-26', c.zebraC2, 'Kitty 2027 / Pride add', pct(c.zebraC2, s.tZebra), false],
-    ['Passport Premium', '', c.ppTotal, 'SIFP + RISE + extra', pct(c.ppTotal, s.tPrem), true],
-    ['Q1 2027', 'Jan to Mar 2027', c.ppQ1, 'Q4 2026 SIFP', pct(c.ppQ1, s.tPrem), false],
-    ['Q2 2027', 'Apr to Jun 2027', c.ppQ2, 'Q1 SIFP + Chicago RISE', pct(c.ppQ2, s.tPrem), false],
-    ['Q3 2027', 'Jul to Sep 2027', c.ppQ3, 'Q2 SIFP + Newark RISE', pct(c.ppQ3, s.tPrem), false],
-    ['Q4 2027', 'Oct to Dec 2027', c.ppQ4, ppQ4Src, pct(c.ppQ4, s.tPrem), false],
-    ['Passport Community', '', c.commTotal, 'National grants + extra', pct(c.commTotal, s.tComm), true],
-    ['MC 5 Marketing', '2027-01-12 to 2027-03-02', c.mc5, 'Veterans 2026', pct(c.mc5, s.tComm), false],
-    ['MC 6 Operations', '2027-03-16 to 2027-05-04', c.mc6, 'Pipeline fill', pct(c.mc6, s.tComm), false],
-    ['MC 7 Finance', '2027-05-18 to 2027-07-06', c.mc7, 'Kitty Fund 2027', pct(c.mc7, s.tComm), false],
-    ['MC 8 Sales', '2027-07-20 to 2027-09-07', c.mc8, 'Pride Fund 2027', pct(c.mc8, s.tComm), false],
-    ['MC 9 Leadership', '2027-09-21 to 2027-11-09', c.mc9, 'Overflow + fill', pct(c.mc9, s.tComm), false],
-    ['MYBOSS', '', c.mbTotal, 'National grants + extra', pct(c.mbTotal, s.tMyBoss), true],
-    ['Q2 2027', 'Apr to Jun 2027', c.mbQ2, 'Kitty + Pride 2027', pct(c.mbQ2, s.tMyBoss), false],
-    ['Q4 2027', 'Oct to Dec 2027', c.mbQ4, 'Veterans 2027', pct(c.mbQ4, s.tMyBoss), false]
-  ];
-  document.getElementById('cohortBody').innerHTML = cohortRows.map(r =>
-    `<tr class="${r[5] ? 'prog-row' : ''}">
-      <td>${r[5] ? r[0] : '• ' + r[0]}</td>
-      <td>${r[1]}</td>
-      <td class="num">${r[2]}</td>
-      <td>${r[3]}</td>
-      <td class="num">${r[4]}%</td>
-    </tr>`
-  ).join('');
-
-  const q4SifpAlloc = s.q4Sifp2027
-    ? `${s.sifpFP} FastPath 2027, ${s.sifpPP} Premium 2027`
-    : `${s.sifpFP} FastPath 2028, ${s.sifpPP} Premium 2028`;
-
-  const events = [
-    ['Veterans 2026 Press', '2026-11-10', 'National Grant', 25, `${c.vet26Z} Zebra, ${c.vet26C} MC 5, ${s.gMyBoss} MYBOSS`],
-    ['Kitty Fund 2027 Press', '2027-05-04', 'National Grant', 20, `${c.kittyZ} Zebra, ${c.kittyC} MC 7, ${s.gMyBoss} MYBOSS`],
-    ['Pride Fund 2027 Press', '2027-06-29', 'National Grant', 20, `${c.prideZ} Zebra, ${c.mc8} MC 8, ${c.mc9Overflow} MC 9, ${s.gMyBoss} MYBOSS`],
-    ['Veterans 2027 Press', '2027-11-09', 'National Grant', 20, `${c.vet27Z} Zebra 2028, ${c.vet27C} MC 10 (2028), ${s.gMyBoss} MYBOSS`],
-    ['Q4 2026 SIFP Press', '2027-01-21', 'SIFP', s.sifpFP + s.sifpPP, `${s.sifpFP} FastPath, ${s.sifpPP} Premium`],
-    ['Q1 2027 SIFP Press', '2027-04-29', 'SIFP', s.sifpFP + s.sifpPP, `${s.sifpFP} FastPath, ${s.sifpPP} Premium`],
-    ['Q2 2027 SIFP Press', '2027-07-22', 'SIFP', s.sifpFP + s.sifpPP, `${s.sifpFP} FastPath, ${s.sifpPP} Premium`],
-    ['Q3 2027 SIFP Press', '2027-10-28', 'SIFP', s.sifpFP + s.sifpPP, `${s.sifpFP} FastPath, ${s.sifpPP} Premium`],
-    ['Q4 2027 SIFP Press', 'TBD (2028 cycle)', 'SIFP', s.sifpFP + s.sifpPP, q4SifpAlloc],
-    ['Chicago RISE', '2027-04-27', 'RISE', s.rChi ? 1 : 0, s.rChi ? '1 Premium Q2' : 'Off'],
-    ['Newark RISE', '2027-06-10', 'RISE', s.rNew ? 1 : 0, s.rNew ? '1 Premium Q3' : 'Off'],
-    ['Virtual RISE', '2027-10-09', 'RISE', s.rVir ? 1 : 0, s.rVir ? '1 Premium Q4' : 'Off'],
-    ['San Diego RISE', '2027-11-04', 'RISE', s.rSD ? 1 : 0, s.rSD ? '1 Premium Q4' : 'Off']
-  ];
-  document.getElementById('eventsBody').innerHTML = events.map(e =>
-    `<tr><td><strong>${e[0]}</strong></td><td>${e[1]}</td><td>${e[2]}</td><td class="num">${e[3]}</td><td>${e[4]}</td></tr>`
-  ).join('');
+  document.getElementById('eventsBody').innerHTML = [
+    ['Veterans 2026 Press', 23, `${s.vet26Z} Zebra, ${vet26C} Passport Community`],
+    ['Kitty Fund 2027 Press', 20, `${s.kittyZ} Zebra, ${kittyC} Passport Community, 2 MYBOSS`],
+    ['Pride Fund 2027 Press', 20, `${s.prideZ} Zebra, ${prideC} Passport Community, 2 MYBOSS`],
+    ['Veterans 2027 (2027 MYBOSS only)', 2, '2 MYBOSS (18 deferred to 2028)'],
+    [`SIFP (Q4 2026 to ${s.q4Sifp2027 ? 'Q4' : 'Q3'} 2027)`, (s.sifpFP + s.sifpPP) * (s.q4Sifp2027 ? 5 : 4), `${reqFP} FastPath, ${s.sifpPP * (s.q4Sifp2027 ? 5 : 4)} Premium`],
+    ['RISE Events (Chicago, Newark, Virtual, SD)', 4, '4 Passport Premium']
+  ].map(r => `<tr><td><strong>${r[0]}</strong></td><td class="num">${r[1]}</td><td>${r[2]}</td></tr>`).join('');
 }
 
 document.querySelectorAll('.pill').forEach(btn => {
@@ -866,82 +299,16 @@ document.querySelectorAll('.pill').forEach(btn => {
     document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
   });
 });
-
 ids.forEach(id => document.getElementById(id).addEventListener('input', render));
-document.getElementById('resetBtn').addEventListener('click', () => {
-  history.replaceState(null, '', window.location.pathname);
-  applyState(DEFAULTS);
-  showToast('Reset to baseline plan');
-});
-
-document.getElementById('shareBtn').addEventListener('click', () => {
-  const s = readState();
-  const encoded = btoa(encodeURIComponent(JSON.stringify(s)));
-  const url = `${window.location.origin}${window.location.pathname}#preset=${encoded}`;
-  window.location.hash = 'preset=' + encoded;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(url).then(() => showToast('Share link copied to clipboard'));
-  } else {
-    showToast('URL updated — copy from address bar');
-  }
-});
-
-document.getElementById('saveJsonBtn').addEventListener('click', () => {
-  const s = readState();
-  const blob = new Blob([JSON.stringify(s, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = '2027-feeder-preset.json';
-  a.click();
-  showToast('Saved JSON preset');
-});
-
-document.getElementById('loadJsonBtn').addEventListener('click', () => {
-  document.getElementById('jsonFileInput').click();
-});
-
-document.getElementById('jsonFileInput').addEventListener('change', (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const data = JSON.parse(reader.result);
-      applyState(data);
-      showToast('Loaded JSON preset');
-    } catch (err) {
-      showToast('Invalid JSON file');
-    }
-  };
-  reader.readAsText(file);
-  e.target.value = '';
-});
-
+document.getElementById('shawnBtn').addEventListener('click', () => apply(SHAWN));
+document.getElementById('resetBtn').addEventListener('click', () => apply(BASELINE));
 document.getElementById('exportBtn').addEventListener('click', () => {
-  const s = readState();
-  const c = compute(s);
-  const rows = [
-    ['Program', 'Seats', 'GrantRISE2027', 'Target', 'AttainmentPct'],
-    ['FastPath', c.fpTotal, c.fpTotal, s.tFastPath, pct(c.fpTotal, s.tFastPath)],
-    ['Zebra Leadership', c.zebraTotal, c.zebraTotal, s.tZebra, pct(c.zebraTotal, s.tZebra)],
-    ['Passport Premium', c.ppTotal, c.ppGrantRise, s.tPrem, pct(c.ppTotal, s.tPrem)],
-    ['Passport Community', c.commTotal, c.commGrant, s.tComm, pct(c.commTotal, s.tComm)],
-    ['MYBOSS', c.mbTotal, c.mbGrant, s.tMyBoss, pct(c.mbTotal, s.tMyBoss)],
-    ['Total', c.totalSeats, c.totalGrantRise2027, c.totalTarget, pct(c.totalSeats, c.totalTarget)]
-  ];
-  const csv = rows.map(r => r.join(',')).join('\n');
-  const blob = new Blob([csv], { type: 'text/csv' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = '2027-feeder-allocation-summary.csv';
-  a.click();
+  const s = read();
+  const rows = [['Program','Cap'], ['FastPath',s.tFastPath], ['Zebra',s.tZebra], ['Premium',s.tPrem], ['Community',s.tComm], ['MYBOSS',s.tMyBoss], ['PassportStandard',s.tStd]];
+  const blob = new Blob([rows.map(r=>r.join(',')).join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '2027-capacity-plan.csv'; a.click();
 });
-
-if (!loadFromHash()) {
-  render();
-}
+render();
 </script>
 </body>
 </html>
-
-
